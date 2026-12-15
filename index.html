@@ -10,6 +10,7 @@
 <title>Madrid</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{
@@ -50,7 +51,8 @@
   .progreso{margin:16px 0 6px;font-weight:700}
   .barra{height:12px;background:#eadfc8;border-radius:8px;overflow:hidden}
   .barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .3s}
-  .acciones{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .acciones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+  .acciones .btn,.acciones .chip{min-height:44px;padding:8px 6px;font-size:.92rem;border-radius:12px;font-weight:700;text-align:center}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--vino);background:var(--vino);color:#fff;
     border-radius:12px;padding:12px 16px;font-size:1rem;text-decoration:none;min-height:48px;font-weight:700}
   .btn.sec{background:transparent;color:var(--vino)}
@@ -84,7 +86,8 @@
   details p{margin:6px 0}
   ul.tb{margin:6px 0 6px 20px;padding:0}
   textarea{width:100%;min-height:90px;border:2px solid var(--linea);border-radius:10px;padding:10px;font-size:1rem;background:#fff;color:var(--tinta)}
-  .botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .botones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .botones .btn{padding:8px 4px;min-height:42px;font-size:.88rem;text-align:center;line-height:1.15}
   .camino{display:flex;align-items:center;gap:10px;color:var(--gris);font-size:.9rem;margin:2px 0 2px 20px;padding-left:18px;border-left:4px dotted var(--mostaza);min-height:38px}
   .extra{margin-top:30px;padding:12px 14px;border:2px dashed var(--vino);border-radius:12px;background:#fff;font-size:.95rem}
   footer{max-width:720px;margin:0 auto;padding:6px 18px 30px;color:var(--gris);font-size:.85rem;text-align:center}
@@ -98,6 +101,17 @@
   .propia{display:inline-block;font-size:.78rem;background:var(--mostaza);color:var(--tinta);border-radius:6px;padding:1px 7px;margin-left:6px;font-weight:700}
   .num.mas{font-size:1.5rem}
   .webin{margin:8px 0}
+  .indice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .bbtn{display:block;width:100%;text-align:left;background:var(--papel);border:2px solid var(--linea);border-left:10px solid var(--c,#7a1f2b);
+    border-radius:12px;padding:10px 12px;color:inherit;font-size:1rem;min-height:64px}
+  .bbtn:active{background:#f6ecd6}
+  .bbtn b{display:block;font-size:1.02rem;line-height:1.2;color:var(--tinta)}
+  .bbtn span{font-size:.8rem;color:var(--gris)}
+  .bbtn.ancho{grid-column:1/-1;text-align:center;min-height:50px;border-left-width:2px;border-color:var(--vino)}
+  #mapa{height:420px;border:2px solid var(--linea);border-radius:14px;margin:6px 0 4px;z-index:0}
+  .nota-mapa{font-size:.8rem;color:var(--gris);text-align:center;margin:0 0 10px}
+  .zona{background:rgba(255,255,255,.88);border:1px solid #888;border-radius:4px;font-weight:700;font-size:10px;padding:0 3px;box-shadow:none}
+  .sin-etiquetas .zona{display:none}
   .vacio{text-align:center;color:var(--gris);padding:24px}
 </style>
 </head>
@@ -109,12 +123,10 @@
   <main>
     <div class="hero">
       <h2>Madrid</h2>
-      <p>Elige qué quieres descubrir</p>
     </div>
     <div class="menu">
       <button class="tile" id="abrirRutas">
         <b>🍷 Rutas tabernas</b>
-        <span>23 tabernas históricas por barrios, con su tapa o plato de siempre, en orden para ir andando. Con tus notas y las que tú añadas.</span>
       </button>
     </div>
   </main>
@@ -123,48 +135,47 @@
 <div id="rutas" class="hidden">
   <header class="top">
     <div class="row">
-      <button class="back" id="volver" aria-label="Volver a Madrid">‹ Madrid</button>
-      <h1>Rutas tabernas</h1>
+      <button class="back" id="volver" aria-label="Volver">‹ Madrid</button>
+      <h1 id="tituloRutas">Rutas tabernas</h1>
     </div>
   </header>
   <div class="azulejo"></div>
   <main>
-    <div class="intro">
-      <p><b>Cómo seguirla:</b> empieza por el primer barrio y ve bajando. Va andando de oeste a este y luego hacia el sur, sin volver sobre tus pasos. Los barrios van en orden: Palacio, Plaza Mayor, Sol, Letras, Lavapiés, La Latina, Chueca–Malasaña y, aparte, Salamanca.</p>
-      <p><b>Es tuya:</b> en cada taberna puedes escribir notas y poner su página web. Con «Añadir taberna» sumas las que tú quieras, en el barrio que prefieras.</p>
-      <p><b>Un consejo:</b> el cocido es una comida entera. Si haces la ruta de una vez, toma el cocido en un solo sitio (La Bola o Malacatín) y en el resto pide solo la tapa.</p>
-    </div>
-
     <div class="progreso" id="progresoTxt"></div>
     <div class="barra"><i id="barra"></i></div>
 
-    <div class="acciones">
-      <button class="btn" id="btnAnadir">➕ Añadir taberna</button>
-    </div>
-    <div id="formAnadir" class="hidden"></div>
-
-    <div class="filtros" id="filtros">
-      <button class="chip on" data-f="todas">Todas</button>
-      <button class="chip" data-f="pendientes">Pendientes</button>
-      <button class="chip" data-f="favoritas">⭐ Favoritas</button>
+    <div id="vistaIndice">
+      <div class="indice" id="indice"></div>
+      <div id="mapa"></div>
+      <p class="nota-mapa">Zonas aproximadas. Toca una para ver sus tabernas.</p>
     </div>
 
-    <div id="lista"></div>
+    <div id="vistaLista" class="hidden">
+      <div class="acciones" id="filtros">
+        <button class="btn" id="btnAnadir">➕ Añadir taberna</button>
+        <button class="chip on" data-f="todas">Todas</button>
+        <button class="chip" data-f="pendientes">Pendientes</button>
+        <button class="chip" data-f="favoritas">⭐ Favoritas</button>
+      </div>
+      <div id="formAnadir" class="hidden"></div>
+      <div id="lista"></div>
+    </div>
   </main>
-  <footer>Tiempos de paseo orientativos. Horarios, precios y cartas cambian: conviene llamar antes, sobre todo para el cocido.</footer>
+  <footer>Tiempos de paseo orientativos. Horarios, precios y cartas cambian: conviene llamar antes.</footer>
 </div>
 
+<script src="leaflet.js"></script>
 <script>
 /* ---------- Datos ---------- */
 var BARRIOS = [
-  {id:"palacio", nombre:"Palacio – Austrias", sub:"Junto al Palacio Real"},
-  {id:"plaza", nombre:"Plaza Mayor", sub:"Entre Calle Mayor y Cava de San Miguel"},
-  {id:"sol", nombre:"Sol", sub:"A pasos de la Puerta del Sol"},
-  {id:"letras", nombre:"Barrio de las Letras", sub:"Santa Ana y Plaza de Jesús"},
-  {id:"lavapies", nombre:"Lavapiés", sub:"Barrio castizo"},
-  {id:"latina", nombre:"La Latina – Rastro", sub:"Alrededores del Rastro"},
-  {id:"chueca", nombre:"Chueca – Las Salesas – Malasaña", sub:"Paseo por el norte del centro"},
-  {id:"salamanca", nombre:"Salamanca – cerca de El Retiro", sub:"Se hace aparte, en metro"}
+  {id:"palacio", corto:"Palacio", nombre:"Palacio – Austrias", sub:"Junto al Palacio Real"},
+  {id:"plaza", corto:"Plaza Mayor", nombre:"Plaza Mayor", sub:"Entre Calle Mayor y Cava de San Miguel"},
+  {id:"sol", corto:"Sol", nombre:"Sol", sub:"A pasos de la Puerta del Sol"},
+  {id:"letras", corto:"Letras", nombre:"Barrio de las Letras", sub:"Santa Ana y Plaza de Jesús"},
+  {id:"lavapies", corto:"Lavapiés", nombre:"Lavapiés", sub:"Barrio castizo"},
+  {id:"latina", corto:"La Latina", nombre:"La Latina – Rastro", sub:"Alrededores del Rastro"},
+  {id:"chueca", corto:"Chueca · Malasaña", nombre:"Chueca – Las Salesas – Malasaña", sub:"Paseo por el norte del centro"},
+  {id:"salamanca", corto:"Salamanca", nombre:"Salamanca – cerca de El Retiro", sub:"Se hace aparte, en metro"}
 ];
 
 var TABERNAS = [
@@ -390,7 +401,7 @@ function guardar(){ try{ localStorage.setItem(K_EST, JSON.stringify(ESTADO)); }c
 function guardarPropias(){ try{ localStorage.setItem(K_PRO, JSON.stringify(PROPIAS)); }catch(e){} }
 function est(id){ if(!ESTADO[id]) ESTADO[id] = {hecha:false,fav:false,nota:"",web:""}; return ESTADO[id]; }
 
-var filtro = "todas", editando = null, borrando = null;
+var filtro = "todas", editando = null, borrando = null, vista = "indice";
 
 /* ---------- Utilidades ---------- */
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
@@ -464,10 +475,34 @@ function visible(t){
 }
 
 function render(){
-  var html = "", total = todas().length, hechas = 0, algo = false;
-  todas().forEach(function(t){ if(est(t.id).hecha) hechas++; });
+  var all = todas(), total = all.length, hechas = 0;
+  all.forEach(function(t){ if(est(t.id).hecha) hechas++; });
+  document.getElementById("progresoTxt").textContent = "Visitadas: "+hechas+" de "+total;
+  document.getElementById("barra").style.width = Math.round(hechas/total*100)+"%";
 
-  barriosTodos().forEach(function(b){
+  var ind = document.getElementById("vistaIndice"), lis = document.getElementById("vistaLista");
+  ind.classList.toggle("hidden", vista!=="indice");
+  lis.classList.toggle("hidden", vista==="indice");
+  var bs = barriosTodos();
+  document.getElementById("tituloRutas").textContent = vista==="indice" ? "Rutas tabernas" : (vista==="todos" ? "Todas las tabernas" : ((bs.filter(function(b){return b.id===vista;})[0]||{}).nombre || "Barrio"));
+  document.getElementById("volver").textContent = vista==="indice" ? "‹ Madrid" : "‹ Barrios";
+
+  if(vista==="indice"){
+    var h = "";
+    bs.forEach(function(b){
+      var n = all.filter(function(t){return barrioDe(t)===b.id;});
+      var v = n.filter(function(t){return est(t.id).hecha;}).length;
+      h += '<button class="bbtn" style="--c:'+(COLORES[b.id]||"#7a1f2b")+'" data-barrio="'+esc(b.id)+'"><b>'+esc(b.corto||b.nombre)+'</b><span>'+n.length+(n.length===1?' taberna':' tabernas')+' · '+v+(v===1?' visitada':' visitadas')+'</span></button>';
+    });
+    h += '<button class="bbtn ancho" data-barrio="todos"><b>Ver todas las tabernas</b></button>';
+    document.getElementById("indice").innerHTML = h;
+    iniciarMapa();
+    return;
+  }
+
+  var html = "", algo = false;
+  bs.forEach(function(b){
+    if(vista!=="todos" && b.id!==vista) return;
     var base = TABERNAS.filter(function(t){return barrioDe(t)===b.id;});
     var mias = PROPIAS.filter(function(t){return barrioDe(t)===b.id;});
     var piezas = "", visibles = [];
@@ -482,22 +517,53 @@ function render(){
       if(visible(t)){ piezas += tarjeta(t, "+", true); visibles.push(t); algo = true; }
     });
     if(piezas){
-      html += '<div class="barrio"><span>'+esc(b.nombre)+'</span><small>'+esc(b.sub)+'</small></div>';
-      html += '<div class="barrio-acc"><a target="_blank" rel="noopener" href="'+urlRuta(visibles)+'">🗺️ '+(visibles.length>1?'Ruta de este barrio en Maps':'Ver en Maps')+'</a></div>';
+      if(vista==="todos") html += '<div class="barrio"><span>'+esc(b.nombre)+'</span><small>'+esc(b.sub)+'</small></div>';
+      html += '<div class="barrio-acc"><a target="_blank" rel="noopener" href="'+urlRuta(visibles)+'">🗺️ '+(visibles.length>1?'Ruta en Maps':'Ver en Maps')+'</a></div>';
       html += piezas;
     }
   });
   if(!algo) html = '<div class="vacio">No hay ninguna taberna en esta lista todavía.</div>';
-
   document.getElementById("lista").innerHTML = html;
-  document.getElementById("progresoTxt").textContent = "Visitadas: "+hechas+" de "+total;
-  document.getElementById("barra").style.width = Math.round(hechas/total*100)+"%";
+}
+
+/* ---------- Mapa ---------- */
+var ZONAS = {
+  palacio:   [[40.4205,-3.7152],[40.4205,-3.7092],[40.4167,-3.7090],[40.4140,-3.7098],[40.4140,-3.7152]],
+  plaza:     [[40.4168,-3.7088],[40.4168,-3.7052],[40.4140,-3.7050],[40.4140,-3.7096]],
+  sol:       [[40.4192,-3.7058],[40.4192,-3.6988],[40.4158,-3.6988],[40.4158,-3.7050],[40.4168,-3.7054]],
+  letras:    [[40.4158,-3.7040],[40.4158,-3.6950],[40.4115,-3.6950],[40.4115,-3.6995],[40.4130,-3.7040]],
+  lavapies:  [[40.4112,-3.7048],[40.4112,-3.6985],[40.4060,-3.6985],[40.4062,-3.7040]],
+  latina:    [[40.4138,-3.7100],[40.4138,-3.7056],[40.4112,-3.7052],[40.4062,-3.7060],[40.4070,-3.7100],[40.4095,-3.7115]],
+  chueca:    [[40.4290,-3.7055],[40.4290,-3.6930],[40.4202,-3.6930],[40.4202,-3.7055]],
+  salamanca: [[40.4265,-3.6840],[40.4265,-3.6700],[40.4205,-3.6700],[40.4205,-3.6840]]
+};
+var COLORES = {palacio:"#a50f2d",plaza:"#d9a21b",sol:"#2f6b3f",letras:"#1f5fa8",lavapies:"#8a3fa8",latina:"#d9661b",chueca:"#0f8a8a",salamanca:"#6f625c"};
+var mapa = null;
+function iniciarMapa(){
+  var cont = document.getElementById("mapa");
+  if(typeof L==="undefined"){ cont.innerHTML = '<div class="vacio">El mapa necesita conexión a internet.</div>'; return; }
+  if(mapa){ setTimeout(function(){ mapa.invalidateSize(); }, 50); return; }
+  mapa = L.map("mapa", {zoomControl:true});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(mapa);
+  var centrales = [];
+  BARRIOS.forEach(function(b){
+    var z = ZONAS[b.id]; if(!z) return;
+    var c = COLORES[b.id];
+    var poly = L.polygon(z, {color:c, weight:3, fillColor:c, fillOpacity:.22}).addTo(mapa);
+    poly.bindTooltip(b.corto||b.nombre, {permanent:true, direction:"center", className:"zona"});
+    poly.on("click", function(){ ir("#b-"+encodeURIComponent(b.id)); });
+    if(b.id!=="salamanca") centrales.push(poly);
+  });
+  mapa.fitBounds(L.featureGroup(centrales).getBounds(), {padding:[8,8]});
+  var etiquetas = function(){ cont.classList.toggle("sin-etiquetas", mapa.getZoom()<14); };
+  mapa.on("zoomend", etiquetas); etiquetas();
+  setTimeout(function(){ mapa.invalidateSize(); }, 100);
 }
 
 /* ---------- Formulario: añadir / editar ---------- */
 function formulario(t){
   var e = t ? est(t.id) : {nota:"",web:""};
-  var op = BARRIOS.map(function(b){ return '<option value="'+b.id+'"'+(t && t.barrio===b.id?' selected':'')+'>'+esc(b.nombre)+'</option>'; }).join("");
+  var op = BARRIOS.map(function(b){ return '<option value="'+b.id+'"'+((t ? t.barrio===b.id : vista===b.id)?' selected':'')+'>'+esc(b.nombre)+'</option>'; }).join("");
   var nuevos = {}; PROPIAS.forEach(function(x){ if(x.barrioNuevo) nuevos[x.barrioNuevo]=1; });
   Object.keys(nuevos).forEach(function(n){ op += '<option value="nuevo:'+esc(n)+'"'+(t && t.barrioNuevo===n?' selected':'')+'>'+esc(n)+'</option>'; });
   op += '<option value="__otro">➕ Otro barrio (lo escribo yo)</option>';
@@ -541,14 +607,17 @@ function guardarForm(){
     PROPIAS.push(datos); t = datos;
   }
   var e = est(t.id); e.web = v("f-web"); e.nota = document.getElementById("f-nota").value;
-  guardar(); guardarPropias(); cerrarForm(); render();
+  guardar(); guardarPropias(); cerrarForm();
+  if(vista!=="todos") vista = barrioDe(t);
+  render();
   var c = document.getElementById("c-"+t.id); if(c) c.scrollIntoView({block:"center"});
 }
 
 /* ---------- Eventos ---------- */
 document.addEventListener("click", function(ev){
-  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],#btnAnadir,#f-guardar,#f-cancelar");
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],#btnAnadir,#f-guardar,#f-cancelar");
   if(!el) return;
+  if(el.dataset.barrio){ ir("#b-"+encodeURIComponent(el.dataset.barrio)); return; }
   if(el.id==="btnAnadir"){ abrirForm(null); return; }
   if(el.id==="f-guardar"){ guardarForm(); return; }
   if(el.id==="f-cancelar"){ cerrarForm(); return; }
@@ -590,24 +659,33 @@ document.addEventListener("input", function(ev){
   if(t.dataset && t.dataset.nota){ est(t.dataset.nota).nota = t.value; guardar(); }
 });
 
-function ir(vista){
-  document.getElementById("inicio").classList.toggle("hidden", vista==="rutas");
-  document.getElementById("rutas").classList.toggle("hidden", vista!=="rutas");
+function aplicar(){
+  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0);
+  document.getElementById("inicio").classList.toggle("hidden", enRutas);
+  document.getElementById("rutas").classList.toggle("hidden", !enRutas);
+  if(enRutas){
+    vista = h.indexOf("#b-")===0 ? decodeURIComponent(h.slice(3)) : "indice";
+    if(vista!=="indice" && vista!=="todos" && !barriosTodos().some(function(b){return b.id===vista;})) vista = "indice";
+    borrando = null; cerrarForm();
+    render();
+  }
   window.scrollTo(0,0);
 }
-document.getElementById("abrirRutas").addEventListener("click", function(){
-  try{ history.pushState({v:"rutas"},"","#rutas"); }catch(e){}
-  ir("rutas");
-});
+function ir(hash){
+  try{ history.pushState({n:1},"",hash); }catch(e){ location.hash = hash; }
+  aplicar();
+}
+document.getElementById("abrirRutas").addEventListener("click", function(){ ir("#rutas"); });
 document.getElementById("volver").addEventListener("click", function(){
-  if(location.hash==="#rutas" && history.length>1){ history.back(); } else { try{ history.replaceState({},"","./"); }catch(e){} ir("inicio"); }
+  var destino = vista==="indice" ? (location.pathname||"./") : "#rutas";
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",destino); }catch(e){} aplicar(); }
 });
-window.addEventListener("popstate", function(){ ir(location.hash==="#rutas" ? "rutas" : "inicio"); });
+window.addEventListener("popstate", aplicar);
+window.addEventListener("hashchange", aplicar);
 
 /* ---------- Inicio ---------- */
 cargar();
-render();
-if(location.hash==="#rutas") ir("rutas");
+aplicar();
 
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
   window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
