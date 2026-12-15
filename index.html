@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Madrid">
+<title>Madrid</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --vino:#7a1f2b; --vino2:#5b1520; --crema:#fbf5e9; --papel:#fffdf8;
+    --mostaza:#d9a21b; --tinta:#2b2220; --gris:#6f625c; --linea:#e6dac4; --verde:#2f6b3f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:18px}
+  body{margin:0;background:var(--crema);color:var(--tinta);
+    font-family:Georgia,"Times New Roman",serif;line-height:1.45;
+    padding-bottom:env(safe-area-inset-bottom)}
+  button,input,textarea,a{font-family:inherit}
+  .azulejo{height:14px;background:
+    linear-gradient(45deg,var(--vino) 25%,transparent 25%) 0 0/14px 14px,
+    linear-gradient(-45deg,var(--vino) 25%,transparent 25%) 0 0/14px 14px,
+    var(--mostaza)}
+  header.top{background:var(--vino);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px}
+  header.top .row{display:flex;align-items:center;gap:12px}
+  .back{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;font-size:1rem;padding:10px 14px;min-height:44px}
+  header.top h1{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:.2px}
+  main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+  .hidden{display:none!important}
+
+  /* Inicio */
+  .hero{text-align:center;padding:26px 8px 10px}
+  .hero h2{font-size:3.2rem;margin:0;color:var(--vino);letter-spacing:1px}
+  .hero p{margin:6px 0 0;color:var(--gris);font-size:1.05rem}
+  .menu{display:grid;gap:14px;margin-top:22px}
+  .tile{display:block;width:100%;text-align:left;background:var(--papel);border:2px solid var(--linea);border-left:8px solid var(--vino);
+    border-radius:16px;padding:18px;color:inherit;font-size:1rem;min-height:84px}
+  .tile:active{background:#f6ecd6}
+  .tile b{display:block;font-size:1.35rem;color:var(--vino)}
+  .tile span{color:var(--gris);font-size:.95rem}
+
+  /* Rutas */
+  .intro{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:14px 16px;font-size:.98rem}
+  .intro p{margin:0 0 8px}.intro p:last-child{margin:0}
+  .progreso{margin:16px 0 6px;font-weight:700}
+  .barra{height:12px;background:#eadfc8;border-radius:8px;overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .3s}
+  .acciones{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--vino);background:var(--vino);color:#fff;
+    border-radius:12px;padding:12px 16px;font-size:1rem;text-decoration:none;min-height:48px;font-weight:700}
+  .btn.sec{background:transparent;color:var(--vino)}
+  .btn.ok{background:var(--verde);border-color:var(--verde)}
+  .btn.peq{padding:8px 12px;min-height:42px;font-size:.95rem}
+  .filtros{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}
+  .chip{border:2px solid var(--linea);background:var(--papel);border-radius:999px;padding:9px 16px;font-size:.95rem;min-height:42px;color:var(--tinta)}
+  .chip.on{background:var(--mostaza);border-color:var(--mostaza);font-weight:700}
+
+  .barrio{margin:26px 0 8px;padding:8px 14px;background:var(--vino2);color:#fff;border-radius:10px;font-size:1.15rem;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .barrio small{font-weight:400;opacity:.85;font-size:.85rem}
+  .card{background:var(--papel);border:2px solid var(--linea);border-radius:16px;padding:16px;margin:12px 0;position:relative}
+  .card.hecha{border-color:var(--verde);background:#f3f8f1}
+  .cab{display:flex;gap:12px;align-items:flex-start}
+  .num{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--vino);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem}
+  .hecha .num{background:var(--verde)}
+  .cab h3{margin:0;font-size:1.3rem;line-height:1.2}
+  .cab .sub{color:var(--gris);font-size:.9rem;margin-top:2px}
+  .fav{margin-left:auto;background:none;border:0;font-size:1.8rem;line-height:1;padding:4px 6px;min-width:44px;min-height:44px;color:#c9bca4}
+  .fav.on{color:var(--mostaza)}
+  .tapa{margin:12px 0 6px;background:#fff3cf;border:2px dashed var(--mostaza);border-radius:12px;padding:12px 14px}
+  .tapa .et{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:#8a6200;font-weight:700}
+  .tapa .nom{font-size:1.25rem;font-weight:700;color:var(--vino2)}
+  .tapa .det{font-size:.95rem;margin-top:3px}
+  .datos{font-size:.95rem;color:var(--tinta);margin:8px 0}
+  .datos div{margin:2px 0}
+  .aviso{font-size:.9rem;background:#fdebe9;border-left:4px solid var(--vino);padding:8px 10px;border-radius:6px;margin:8px 0}
+  details{margin-top:8px}
+  summary{cursor:pointer;font-weight:700;color:var(--vino);padding:10px 0;min-height:44px;font-size:1rem}
+  details p{margin:6px 0}
+  ul.tb{margin:6px 0 6px 20px;padding:0}
+  textarea{width:100%;min-height:90px;border:2px solid var(--linea);border-radius:10px;padding:10px;font-size:1rem;background:#fff;color:var(--tinta)}
+  .botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .camino{display:flex;align-items:center;gap:10px;color:var(--gris);font-size:.9rem;margin:2px 0 2px 20px;padding-left:18px;border-left:4px dotted var(--mostaza);min-height:38px}
+  .extra{margin-top:30px;padding:12px 14px;border:2px dashed var(--vino);border-radius:12px;background:#fff;font-size:.95rem}
+  footer{max-width:720px;margin:0 auto;padding:6px 18px 30px;color:var(--gris);font-size:.85rem;text-align:center}
+  .barrio-acc{margin:-2px 0 4px;text-align:right}
+  .barrio-acc a{color:var(--vino);font-size:.95rem;font-weight:700;display:inline-block;padding:8px 4px;min-height:40px}
+  .form{background:var(--papel);border:2px solid var(--vino);border-radius:16px;padding:16px;margin:12px 0}
+  .form h3{margin:0 0 8px;color:var(--vino)}
+  .form label{display:block;font-weight:700;margin:12px 0 4px;font-size:.95rem}
+  .form input,.form select,.form textarea{width:100%;border:2px solid var(--linea);border-radius:10px;padding:11px;font-size:1rem;background:#fff;color:var(--tinta);font-family:inherit}
+  .form textarea{min-height:80px}
+  .propia{display:inline-block;font-size:.78rem;background:var(--mostaza);color:var(--tinta);border-radius:6px;padding:1px 7px;margin-left:6px;font-weight:700}
+  .num.mas{font-size:1.5rem}
+  .webin{margin:8px 0}
+  .vacio{text-align:center;color:var(--gris);padding:24px}
+</style>
+</head>
+<body>
+
+<div id="inicio">
+  <header class="top" style="text-align:center"><div style="font-size:.9rem;opacity:.85">Guía de bolsillo</div></header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="hero">
+      <h2>Madrid</h2>
+      <p>Elige qué quieres descubrir</p>
+    </div>
+    <div class="menu">
+      <button class="tile" id="abrirRutas">
+        <b>🍷 Rutas tabernas</b>
+        <span>23 tabernas históricas por barrios, con su tapa o plato de siempre, en orden para ir andando. Con tus notas y las que tú añadas.</span>
+      </button>
+    </div>
+  </main>
+</div>
+
+<div id="rutas" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volver" aria-label="Volver a Madrid">‹ Madrid</button>
+      <h1>Rutas tabernas</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="intro">
+      <p><b>Cómo seguirla:</b> empieza por el primer barrio y ve bajando. Va andando de oeste a este y luego hacia el sur, sin volver sobre tus pasos. Los barrios van en orden: Palacio, Plaza Mayor, Sol, Letras, Lavapiés, La Latina, Chueca–Malasaña y, aparte, Salamanca.</p>
+      <p><b>Es tuya:</b> en cada taberna puedes escribir notas y poner su página web. Con «Añadir taberna» sumas las que tú quieras, en el barrio que prefieras.</p>
+      <p><b>Un consejo:</b> el cocido es una comida entera. Si haces la ruta de una vez, toma el cocido en un solo sitio (La Bola o Malacatín) y en el resto pide solo la tapa.</p>
+    </div>
+
+    <div class="progreso" id="progresoTxt"></div>
+    <div class="barra"><i id="barra"></i></div>
+
+    <div class="acciones">
+      <button class="btn" id="btnAnadir">➕ Añadir taberna</button>
+    </div>
+    <div id="formAnadir" class="hidden"></div>
+
+    <div class="filtros" id="filtros">
+      <button class="chip on" data-f="todas">Todas</button>
+      <button class="chip" data-f="pendientes">Pendientes</button>
+      <button class="chip" data-f="favoritas">⭐ Favoritas</button>
+    </div>
+
+    <div id="lista"></div>
+  </main>
+  <footer>Tiempos de paseo orientativos. Horarios, precios y cartas cambian: conviene llamar antes, sobre todo para el cocido.</footer>
+</div>
+
+<script>
+/* ---------- Datos ---------- */
+var BARRIOS = [
+  {id:"palacio", nombre:"Palacio – Austrias", sub:"Junto al Palacio Real"},
+  {id:"plaza", nombre:"Plaza Mayor", sub:"Entre Calle Mayor y Cava de San Miguel"},
+  {id:"sol", nombre:"Sol", sub:"A pasos de la Puerta del Sol"},
+  {id:"letras", nombre:"Barrio de las Letras", sub:"Santa Ana y Plaza de Jesús"},
+  {id:"lavapies", nombre:"Lavapiés", sub:"Barrio castizo"},
+  {id:"latina", nombre:"La Latina – Rastro", sub:"Alrededores del Rastro"},
+  {id:"chueca", nombre:"Chueca – Las Salesas – Malasaña", sub:"Paseo por el norte del centro"},
+  {id:"salamanca", nombre:"Salamanca – cerca de El Retiro", sub:"Se hace aparte, en metro"}
+];
+
+var TABERNAS = [
+ {id:"labola", web:"https://labola.es", barrio:"palacio", nombre:"Taberna La Bola", anio:"Desde 1870",
+  dir:"Calle de la Bola, 5", metro:"Santo Domingo · Plaza de España · Ópera", tel:"915 476 930",
+  tipo:"Plato fuerte",
+  tapa:"Cocido madrileño en puchero de barro",
+  det:"Se cocina en un puchero individual sobre brasas de carbón de encina y se sirve en dos vuelcos: sopa y después garbanzos con carnes.",
+  tambien:["Callos a la madrileña"],
+  curio:"La fundó en 1870 la asturiana Cándida Santos, «la Rayúa». El nombre viene de una bola de piedra que había en la esquina de la calle.",
+  aviso:"Se recomienda reservar. Es plato de comida, no de tapeo.",
+  camino:"≈ 8 min andando hasta la Calle de Bailén"},
+ {id:"anciano", web:"https://elancianoreydelosvinos.es", barrio:"palacio", nombre:"El Anciano Rey de los Vinos", anio:"Desde 1909",
+  dir:"Calle de Bailén, 19", metro:"Ópera", tel:"915 595 332",
+  tipo:"Tapa y ración",
+  tapa:"Callos a la madrileña y Cazuela del Anciano",
+  det:"Dos platos tradicionales de la casa, para acompañar con un vino. Es una taberna con su fachada roja y azulejos de colores, frente a la Almudena y el Palacio Real.",
+  tambien:["Vermut","Tapa de cortesía creada por su centenario"],
+  curio:"Lo fundó en 1909 y creó vinos con marca propia; de ahí viene su nombre.",
+  aviso:"",
+  camino:"≈ 4 min andando por Calle Mayor"},
+ {id:"ciriaco", barrio:"palacio", nombre:"Casa Ciriaco", anio:"Desde 1887",
+  dir:"Calle Mayor, 84", metro:"Ópera", tel:"",
+  tipo:"Tapa o ración",
+  tapa:"Gallina en pepitoria",
+  det:"Es su plato estrella, uno de los grandes clásicos de la cocina madrileña de taberna. Muy valorados también sus callos.",
+  tambien:["Callos a la madrileña","Revuelto al estilo Julio Camba","Cocido madrileño"],
+  curio:"Empezó siendo una tienda de vinos. Sus paredes están llenas de fotografías de su historia.",
+  aviso:"",
+  camino:"≈ 12 min andando por Calle Mayor y Puerta Cerrada"},
+ {id:"revuelta", barrio:"plaza", nombre:"Casa Revuelta", anio:"Años 60",
+  dir:"Calle de Latoneros, 3", metro:"Sol · La Latina (a pocos minutos)", tel:"",
+  tipo:"Tapa de barra",
+  tapa:"Tajada de bacalao rebozado",
+  det:"Muchos la consideran la mejor tajada de bacalao de Madrid; compite con la de Casa Labra. Se pide con un chato de vino o una caña, de pie en la barra.",
+  tambien:["Torreznos","Croquetas de bacalao","Callos"],
+  curio:"La fundó Santiago Revuelta, nacido en Valladolid. Es de las pocas casas donde aún sirven el vino en chatos.",
+  aviso:"Barra pequeña y siempre llena a la hora del vermut.",
+  camino:"≈ 2 min andando hasta la Cava de San Miguel"},
+ {id:"champi", barrio:"plaza", nombre:"Mesón del Champiñón", anio:"Desde 1964",
+  dir:"Cava de San Miguel, 17", metro:"Sol · La Latina (a pocos minutos)", tel:"915 596 790",
+  tipo:"Tapa",
+  tapa:"Champiñones a la plancha rellenos",
+  det:"Champiñones a la plancha, rellenos de chorizo, ajo y perejil, con un toque de sal. Es la tapa que lleva seis décadas sirviendo.",
+  tambien:["Una caña o un vino de la casa"],
+  curio:"Nació en el barrio de Carabanchel de la mano de la familia Nieto, y luego se trasladó junto a la Plaza Mayor.",
+  aviso:"Se llena a diario. Si hay cola, merece la pena esperar un poco.",
+  camino:"≈ 4 min andando hasta la esquina de la Plaza Mayor"},
+ {id:"galayos", web:"http://www.losgalayos.net", barrio:"plaza", nombre:"Los Galayos", anio:"Desde 1894",
+  dir:"Calle de Botoneras, 5", metro:"Sol", tel:"",
+  tipo:"Ración y plato",
+  tapa:"Bocadillo de calamares",
+  det:"Calamares fritos en aceite de oliva dentro de pan rústico. Después se puede seguir con su cordero asado, plato de la cocina castellana de la casa.",
+  tambien:["Cordero asado","Migas pastoriles"],
+  curio:"Taberna centenaria en un rincón de la Plaza Mayor, con terraza bajo los soportales.",
+  aviso:"Aquí el plato fuerte es el asado; para tapear basta con el bocadillo.",
+  camino:"≈ 6 min andando hasta la Calle de Tetuán"},
+ {id:"labra", web:"http://www.casalabra.es", barrio:"sol", nombre:"Casa Labra", anio:"Desde 1860",
+  dir:"Calle de Tetuán, 12", metro:"Sol", tel:"",
+  tipo:"Tapa de barra",
+  tapa:"Bacalao frito (soldaditos de Pavía)",
+  det:"Tacos de bacalao rebozados y recién fritos. Se piden en la barra, de pie, con una caña o un vermut.",
+  tambien:["Croquetas de bacalao","Bacalao al pil pil en cazuela de barro"],
+  curio:"Aquí se fundó clandestinamente el PSOE de la mano de Pablo Iglesias.",
+  aviso:"Lo auténtico es la barra de la entrada. El comedor del fondo es más caro.",
+  camino:"≈ 3 min andando hasta la Calle de la Victoria"},
+ {id:"abuelo", web:"https://www.lacasadelabuelo.es", barrio:"sol", nombre:"La Casa del Abuelo", anio:"Desde 1906",
+  dir:"Calle de la Victoria, 12", metro:"Sevilla · Sol", tel:"910 000 133",
+  tipo:"Tapa",
+  tapa:"Gambas al ajillo o a la plancha",
+  det:"Servidas en cazuelita de barro, chisporroteando. Se acompañan con un chato del vino dulce de la casa.",
+  tambien:["Gambas a la gabardina"],
+  curio:"Es la más joven de las tabernas centenarias de Madrid y está en una calle de tradición taurina.",
+  aviso:"Siempre hay cola en hora punta.",
+  camino:"≈ 3 min andando hasta la Carrera de San Jerónimo"},
+ {id:"lhardy", web:"https://lhardy.com", barrio:"sol", nombre:"Lhardy", anio:"Desde 1839",
+  dir:"Carrera de San Jerónimo, 8", metro:"Sol", tel:"915 213 385",
+  tipo:"Tapa de tienda",
+  tapa:"Consomé del samovar con croquetas",
+  det:"El consomé sale del samovar de plata, que se conserva desde los primeros tiempos, y se toma a pie de calle en la tienda. Las croquetas son otro clásico de la casa.",
+  tambien:["Cocido madrileño (en el restaurante)","Callos"],
+  curio:"Lo abrió en 1839 el francés Emilio Huguenin. Fue uno de los primeros locales de Madrid a los que podían ir mujeres solas.",
+  aviso:"Más elegante que una taberna: la tienda está en la planta baja y el restaurante, arriba.",
+  camino:"≈ 5 min andando hasta la Calle de Echegaray"},
+ {id:"venencia", barrio:"letras", nombre:"La Venencia", anio:"Años 20",
+  dir:"Calle de Echegaray, 7", metro:"Sevilla · Sol · Antón Martín", tel:"914 297 313",
+  tipo:"Bebida con tapa",
+  tapa:"Fino o manzanilla con mojama",
+  det:"Jerez de barrica servido en copa pequeña, con mojama (atún curado), queso, hueva o aceitunas.",
+  tambien:["Palo cortado y amontillado","Queso curado y lomo"],
+  curio:"Solo sirven jerez. Se conserva casi igual que hace casi un siglo y se dice que Hemingway pasaba por aquí.",
+  aviso:"No admiten reservas y no se hacen fotos. Mejor llevar efectivo.",
+  camino:"≈ 3 min andando hasta la Plaza de Santa Ana"},
+ {id:"alemana", barrio:"letras", nombre:"Cervecería Alemana", anio:"Desde 1904",
+  dir:"Plaza de Santa Ana, 6", metro:"Antón Martín · Sol", tel:"914 297 033",
+  tipo:"Tapa con caña",
+  tapa:"Croquetas y tortilla de patatas con caña",
+  det:"Fundada por un grupo de industriales alemanes solo para beber cerveza. Hoy se toma una caña con tapas clásicas: croquetas, callos y tortilla.",
+  tambien:["Callos a la madrileña"],
+  curio:"Fue de los sitios favoritos de Hemingway; su mesa, según cuentan, es la de la esquina.",
+  aviso:"Las tapas son clásicas más que sorprendentes. Se viene por el ambiente y la plaza.",
+  camino:"≈ 3 min andando hasta la Calle de las Huertas"},
+ {id:"alberto", web:"http://www.casaalberto.es", barrio:"letras", nombre:"Casa Alberto", anio:"Desde 1827",
+  dir:"Calle de las Huertas, 18", metro:"Antón Martín", tel:"914 299 356",
+  tipo:"Tapa y plato",
+  tapa:"Rabo de toro con vermut de grifo",
+  det:"Su especialidad, estofado y considerado de los mejores de Madrid. La barra de ónix conserva el aire de la taberna de siempre.",
+  tambien:["Callos a la madrileña","Boquerones"],
+  curio:"Se levantó en el solar donde vivió Cervantes y donde escribió la segunda parte del Quijote y Los trabajos de Persiles y Segismunda. En la planta superior se conservan recuerdos suyos.",
+  aviso:"Se reconoce por su fachada roja.",
+  camino:"≈ 6 min andando hasta la Plaza de Jesús"},
+ {id:"dolores", barrio:"letras", nombre:"Taberna de la Dolores", anio:"Desde 1908",
+  dir:"Plaza de Jesús, 4", metro:"Antón Martín · Estación del Arte", tel:"914 292 243",
+  tipo:"Tapa de barra",
+  tapa:"Matrimonio: boquerón y anchoa sobre pan",
+  det:"Un boquerón en vinagre y una anchoa en salazón sobre una rebanada de pan crujiente. Se pide con una caña bien tirada.",
+  tambien:["Ahumados","Anchoas","Mojama","Montaditos"],
+  curio:"Se reconoce por su fachada de azulejos con la imagen de la Dolores. Dentro conserva la decoración de principios del siglo XX y una barra larga llena de pinchos.",
+  aviso:"Los fines de semana se llena de gente.",
+  camino:"≈ 1 min andando, está en la misma plaza"},
+ {id:"cervantes", barrio:"letras", nombre:"Cervecería Cervantes", anio:"Cervecería de toda la vida",
+  dir:"Plaza de Jesús, 7", metro:"Antón Martín · Estación del Arte", tel:"914 296 093",
+  tipo:"Tapa con caña",
+  tapa:"Caña bien tirada con tapa de marisco",
+  det:"Es un sitio de cañas y tapas sin complicaciones: marisco, tostas y pulpo. Las guías destacan sus cañas.",
+  tambien:["Tostas","Pulpo","Tapa que acompaña a la caña"],
+  curio:"Es un sitio sencillo en un barrio muy turístico. Aquí es costumbre tirar los huesos de aceituna al suelo.",
+  aviso:"Aquí termina el barrio de las Letras.",
+  camino:"≈ 8 min andando hasta Lavapiés"},
+ {id:"alfaro", barrio:"lavapies", nombre:"Bodegas Alfaro", anio:"Taberna de barrio",
+  dir:"Calle Ave María, 10", metro:"Antón Martín · Tirso de Molina", tel:"",
+  tipo:"Tapa",
+  tapa:"Salmorejo y mojama de atún",
+  det:"Famoso por su salmorejo, junto a las mojamas y salazones. Ideal para el vermut a la vieja usanza.",
+  tambien:["Salazones y encurtidos","Caña bien tirada"],
+  curio:"Una de las bodegas de siempre de Lavapiés, de las que sirven vermut a cualquier hora.",
+  aviso:"",
+  camino:"≈ 7 min andando hasta Mesón de Paredes"},
+ {id:"antonio", barrio:"lavapies", nombre:"Taberna Antonio Sánchez", anio:"Siglo XVIII–XIX",
+  dir:"Calle del Mesón de Paredes, 13", metro:"Tirso de Molina · La Latina", tel:"915 397 826",
+  tipo:"Tapa y plato",
+  tapa:"Rabo de toro estofado",
+  det:"Su especialidad, considerado de los mejores de Madrid. Se puede terminar con sus torrijas.",
+  tambien:["Revuelto de bacalao","Callos","Oreja guisada","Manitas de cordero","Torrijas"],
+  curio:"Presume de ser la taberna más antigua de Madrid (las guías dan fechas entre 1787 y 1839). La compró en 1884 Antonio Sánchez; su hijo, el torero Antonio Sánchez Ugarte, la hizo famosa.",
+  aviso:"Decoración taurina de museo. Un buen sitio para sentarse un rato.",
+  camino:"≈ 6 min andando hasta la Calle de la Ruda"},
+ {id:"malacatin", web:"http://www.malacatin.com", barrio:"latina", nombre:"Malacatín", anio:"Desde 1895",
+  dir:"Calle de la Ruda, 5", metro:"La Latina · Tirso de Molina", tel:"913 655 241",
+  tipo:"Plato fuerte",
+  tapa:"Cocido madrileño en tres vuelcos",
+  det:"Sopa, garbanzos con verdura y carnes (morcillo, chorizo, morcilla, manitas, codillo). Receta de la familia desde hace cuatro generaciones.",
+  tambien:["Callos a la madrileña"],
+  curio:"Empezó en 1895 sirviendo vinos y aguardientes a los comerciantes de la zona.",
+  aviso:"Cerrado los domingos. Mejor reservar para el cocido.",
+  camino:"≈ 2 min andando hasta la Plaza de Cascorro"},
+ {id:"amadeo", barrio:"latina", nombre:"Casa Amadeo – Los Caracoles", anio:"Desde 1942",
+  dir:"Plaza de Cascorro, 18", metro:"La Latina", tel:"913 659 439",
+  tipo:"Tapa y ración",
+  tapa:"Caracoles en su salsa",
+  det:"Es la especialidad de la casa desde hace más de ochenta años, servidos en su salsa de ibéricos y especias.",
+  tambien:["Callos","Tapas madrileñas de barra"],
+  curio:"Plan clásico de los domingos tras el Rastro, que tiene la plaza justo a la puerta.",
+  aviso:"Los domingos de Rastro se llena pronto.",
+  camino:"Metro línea 5, de La Latina a Chueca (unos 10 min)"},
+ {id:"carmencita", web:"https://tabernalacarmencita.es", barrio:"chueca", nombre:"Taberna La Carmencita", anio:"Desde 1854",
+  dir:"Calle de la Libertad, 16", metro:"Chueca", tel:"",
+  tipo:"Tapa con vermut",
+  tapa:"Tigres (mejillón relleno, rebozado y frito)",
+  det:"La hora del vermut es de las más animadas. Se acompaña de tapas como los tigres, las rabas al estilo santanderino o las anchoas.",
+  tambien:["Rabas","Callos a la madrileña","Albóndigas de ternera","Macarrones Carmencita"],
+  curio:"Time Out la cuenta como la segunda taberna más antigua de Madrid. Se dice que Lorca vivió en el piso de arriba y que fue punto de encuentro de la Generación del 27.",
+  aviso:"La cocina cierra por la tarde, de lunes a jueves, de 16:30 a 19:30.",
+  camino:"≈ 3 min andando hasta la plaza de Chueca"},
+ {id:"angelsierra", barrio:"chueca", nombre:"Taberna de Ángel Sierra", anio:"Desde 1917",
+  dir:"Calle de Gravina, 11", metro:"Chueca", tel:"915 310 126",
+  tipo:"Bebida con tapa",
+  tapa:"Vermut de grifo con banderillas",
+  det:"Es su fama: un vermut de grifo de los mejores de Madrid. Se acompaña con banderillas, aceitunas, conservas o buen embutido.",
+  tambien:["Anchoas y mejillones en conserva","Caña"],
+  curio:"Abrió como bodega en 1908 y la compró en 1917 Ángel Sierra, que le dio su nombre. Almodóvar rodó escenas aquí.",
+  aviso:"Está en la plaza de Chueca y se llena en el vermut del domingo.",
+  camino:"≈ 10 min andando hasta Las Salesas"},
+ {id:"suprema", barrio:"chueca", nombre:"La Tasca Suprema", anio:"Desde 1890",
+  dir:"Calle de Argensola, 7", metro:"Alonso Martínez · Colón", tel:"913 080 347",
+  tipo:"Tapa y plato",
+  tapa:"Callos a la madrileña",
+  det:"Clásico de la casa, de la cocina casera madrileña de toda la vida. Se toma en la barra, donde se comparten tapas.",
+  tambien:["Cocido madrileño (los jueves)","Rabo de toro"],
+  curio:"Su nombre viene de la cercanía del Tribunal Supremo y ha atraído a muchos jueces y periodistas. Su cartel imita el rombo del metro de Madrid.",
+  aviso:"Fachada roja típica. El cocido se sirve solo los jueves.",
+  camino:"≈ 12 min andando hasta Malasaña"},
+ {id:"ardosa", barrio:"chueca", nombre:"Bodega de la Ardosa", anio:"Desde 1892",
+  dir:"Calle de Colón, 13", metro:"Tribunal · Alonso Martínez", tel:"915 214 979",
+  tipo:"Tapa",
+  tapa:"Tortilla de patatas",
+  det:"Su especialidad, junto a una caña tirada con mimo, un vermut o su Guinness de barril.",
+  tambien:["Vermut","Guinness de barril"],
+  curio:"Taberna típica de Malasaña, repleta de fotografías que cuentan su historia.",
+  aviso:"",
+  camino:"Para ir al barrio de Salamanca lo más cómodo es el metro."},
+ {id:"maravillas", barrio:"salamanca", nombre:"Casa Maravillas", anio:"Local de 1900",
+  dir:"Calle de Jorge Juan, 54", metro:"Goya · Príncipe de Vergara · Velázquez", tel:"915 777 477",
+  tipo:"Tapa y plato",
+  tapa:"Croquetas de cocido y callos isabelinos",
+  det:"Parte de su menú castizo: callos isabelinos, oreja de cerdo a la plancha, croquetas de cocido y torrijas de la casa. Hay quien cuenta que con el vermut ponen de tapa ropa vieja (garbanzos con restos del cocido).",
+  tambien:["Cocido madrileño en tres vuelcos","Tortilla isabelina","Rabo de toro"],
+  curio:"Ocupa el histórico local de Casa Puebla, abierto en 1900. Es una taberna castiza especializada en platos de Madrid.",
+  aviso:"Queda en el barrio de Salamanca, cerca de El Retiro.",
+  camino:""}
+];
+
+
+/* ---------- Estado ---------- */
+var ESTADO = {};   // id -> {hecha, fav, nota, web}
+var PROPIAS = [];  // tabernas añadidas por la persona
+var K_EST = "madrid_tabernas_v1", K_PRO = "madrid_propias_v1";
+function cargar(){
+  try{ var s = localStorage.getItem(K_EST); if(s) ESTADO = JSON.parse(s)||{}; }catch(e){ ESTADO = {}; }
+  try{ var p = localStorage.getItem(K_PRO); if(p) PROPIAS = JSON.parse(p)||[]; }catch(e){ PROPIAS = []; }
+}
+function guardar(){ try{ localStorage.setItem(K_EST, JSON.stringify(ESTADO)); }catch(e){} }
+function guardarPropias(){ try{ localStorage.setItem(K_PRO, JSON.stringify(PROPIAS)); }catch(e){} }
+function est(id){ if(!ESTADO[id]) ESTADO[id] = {hecha:false,fav:false,nota:"",web:""}; return ESTADO[id]; }
+
+var filtro = "todas", editando = null, borrando = null;
+
+/* ---------- Utilidades ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function dirMaps(t){ return t.nombre+", "+(t.dir||"")+", Madrid"; }
+function urlLugar(t){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(dirMaps(t)); }
+function urlWeb(t){
+  var w = (t.web || est(t.id).web || "").trim();
+  if(!w) return "";
+  if(!/^https?:\/\//i.test(w)) w = "https://"+w;
+  return w;
+}
+function urlRuta(lista){
+  var pts = lista.map(function(t){ return (t.dir? t.dir : t.nombre)+", Madrid"; });
+  if(pts.length<2) return urlLugar(lista[0]);
+  var o = encodeURIComponent(pts[0]);
+  var d = encodeURIComponent(pts[pts.length-1]);
+  var w = pts.slice(1,-1).map(encodeURIComponent).join("%7C");
+  return "https://www.google.com/maps/dir/?api=1&origin="+o+"&destination="+d+(w?"&waypoints="+w:"")+"&travelmode=walking";
+}
+function todas(){ return TABERNAS.concat(PROPIAS); }
+function barriosTodos(){
+  var l = BARRIOS.slice(), vistos = {};
+  PROPIAS.forEach(function(t){
+    if(t.barrioNuevo && !vistos[t.barrioNuevo]){
+      vistos[t.barrioNuevo] = true;
+      l.push({id:"nuevo:"+t.barrioNuevo, nombre:t.barrioNuevo, sub:"Añadido por ti"});
+    }
+  });
+  return l;
+}
+function barrioDe(t){ return t.barrioNuevo ? "nuevo:"+t.barrioNuevo : t.barrio; }
+
+/* ---------- Render ---------- */
+function tarjeta(t, n, propia){
+  var e = est(t.id), web = urlWeb(t);
+  var h = '<div class="card'+(e.hecha?' hecha':'')+'" id="c-'+t.id+'">';
+  h += '<div class="cab"><div class="num'+(propia?' mas':'')+'">'+(propia?'+':n)+'</div><div><h3>'+esc(t.nombre)+(propia?'<span class="propia">tuya</span>':'')+'</h3>';
+  var sub = [t.anio, t.tipo].filter(Boolean).join(" · ");
+  if(sub) h += '<div class="sub">'+esc(sub)+'</div>';
+  h += '</div><button class="fav'+(e.fav?' on':'')+'" data-fav="'+t.id+'" aria-label="Favorita">'+(e.fav?'★':'☆')+'</button></div>';
+  if(t.tapa) h += '<div class="tapa"><div class="et">Qué pedir</div><div class="nom">'+esc(t.tapa)+'</div>'+(t.det?'<div class="det">'+esc(t.det)+'</div>':'')+'</div>';
+  h += '<div class="datos">'+(t.dir?'<div>📍 '+esc(t.dir)+'</div>':'')+(t.metro?'<div>🚇 '+esc(t.metro)+'</div>':'')+'</div>';
+  if(e.nota) h += '<div class="aviso" style="background:#fff8e1;border-left-color:var(--mostaza)"><b>Mi nota:</b> '+esc(e.nota).replace(/\n/g,"<br>")+'</div>';
+  if(t.aviso) h += '<div class="aviso">'+esc(t.aviso)+'</div>';
+  h += '<details><summary>Más: notas, web e historia</summary>';
+  h += '<p><b>Mis notas:</b></p><textarea data-nota="'+t.id+'" placeholder="Qué tal estuvo, qué pediste, precio…">'+esc(e.nota||"")+'</textarea>';
+  h += '<div class="webin"><p><b>Página web:</b></p><input type="url" inputmode="url" data-web="'+t.id+'" value="'+esc(t.web? t.web : (e.web||""))+'" placeholder="www.ejemplo.es"'+(t.web?' readonly':'')+' style="width:100%;border:2px solid var(--linea);border-radius:10px;padding:11px;font-size:1rem;font-family:inherit"></div>';
+  if(t.tambien && t.tambien.length){
+    h += '<p><b>También se pide:</b></p><ul class="tb">'+t.tambien.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>';
+  }
+  if(t.curio) h += '<p><b>Curiosidad:</b> '+esc(t.curio)+'</p>';
+  if(propia){
+    h += '<div class="botones"><button class="btn peq sec" data-editar="'+t.id+'">✏️ Editar</button>';
+    h += '<button class="btn peq sec" data-borrar="'+t.id+'">'+(borrando===t.id?'¿Seguro? Pulsa otra vez':'🗑 Borrar')+'</button></div>';
+  }
+  h += '</details>';
+  h += '<div class="botones">';
+  h += '<button class="btn peq '+(e.hecha?'ok':'sec')+'" data-hecha="'+t.id+'">'+(e.hecha?'✔ Visitada':'Marcar visitada')+'</button>';
+  h += '<a class="btn peq sec" target="_blank" rel="noopener" href="'+urlLugar(t)+'">📍 Cómo llegar</a>';
+  if(web) h += '<a class="btn peq sec" target="_blank" rel="noopener" href="'+esc(web)+'">🌐 Web</a>';
+  if(t.tel) h += '<a class="btn peq sec" href="tel:'+t.tel.replace(/\s/g,"")+'">📞 Llamar</a>';
+  h += '</div></div>';
+  return h;
+}
+
+function visible(t){
+  var e = est(t.id);
+  if(filtro==="pendientes") return !e.hecha;
+  if(filtro==="favoritas") return e.fav;
+  return true;
+}
+
+function render(){
+  var html = "", total = todas().length, hechas = 0, algo = false;
+  todas().forEach(function(t){ if(est(t.id).hecha) hechas++; });
+
+  barriosTodos().forEach(function(b){
+    var base = TABERNAS.filter(function(t){return barrioDe(t)===b.id;});
+    var mias = PROPIAS.filter(function(t){return barrioDe(t)===b.id;});
+    var piezas = "", visibles = [];
+    base.forEach(function(t){
+      if(visible(t)){
+        piezas += tarjeta(t, TABERNAS.indexOf(t)+1, false);
+        if(t.camino && filtro==="todas") piezas += '<div class="camino">🚶 '+esc(t.camino)+'</div>';
+        visibles.push(t); algo = true;
+      }
+    });
+    mias.forEach(function(t){
+      if(visible(t)){ piezas += tarjeta(t, "+", true); visibles.push(t); algo = true; }
+    });
+    if(piezas){
+      html += '<div class="barrio"><span>'+esc(b.nombre)+'</span><small>'+esc(b.sub)+'</small></div>';
+      html += '<div class="barrio-acc"><a target="_blank" rel="noopener" href="'+urlRuta(visibles)+'">🗺️ '+(visibles.length>1?'Ruta de este barrio en Maps':'Ver en Maps')+'</a></div>';
+      html += piezas;
+    }
+  });
+  if(!algo) html = '<div class="vacio">No hay ninguna taberna en esta lista todavía.</div>';
+
+  document.getElementById("lista").innerHTML = html;
+  document.getElementById("progresoTxt").textContent = "Visitadas: "+hechas+" de "+total;
+  document.getElementById("barra").style.width = Math.round(hechas/total*100)+"%";
+}
+
+/* ---------- Formulario: añadir / editar ---------- */
+function formulario(t){
+  var e = t ? est(t.id) : {nota:"",web:""};
+  var op = BARRIOS.map(function(b){ return '<option value="'+b.id+'"'+(t && t.barrio===b.id?' selected':'')+'>'+esc(b.nombre)+'</option>'; }).join("");
+  var nuevos = {}; PROPIAS.forEach(function(x){ if(x.barrioNuevo) nuevos[x.barrioNuevo]=1; });
+  Object.keys(nuevos).forEach(function(n){ op += '<option value="nuevo:'+esc(n)+'"'+(t && t.barrioNuevo===n?' selected':'')+'>'+esc(n)+'</option>'; });
+  op += '<option value="__otro">➕ Otro barrio (lo escribo yo)</option>';
+  var h = '<div class="form"><h3>'+(t?'Editar taberna':'Añadir una taberna')+'</h3>';
+  h += '<label>Nombre *</label><input id="f-nombre" value="'+esc(t?t.nombre:"")+'" placeholder="Nombre de la taberna">';
+  h += '<label>Barrio</label><select id="f-barrio">'+op+'</select>';
+  h += '<input id="f-barrio-nuevo" class="hidden" placeholder="Nombre del barrio" style="margin-top:8px">';
+  h += '<label>Dirección</label><input id="f-dir" value="'+esc(t?t.dir:"")+'" placeholder="Calle y número">';
+  h += '<label>Tapa o plato típico</label><input id="f-tapa" value="'+esc(t?t.tapa:"")+'" placeholder="Lo que hay que pedir">';
+  h += '<label>Página web</label><input id="f-web" type="url" inputmode="url" value="'+esc(e.web||"")+'" placeholder="www.ejemplo.es">';
+  h += '<label>Teléfono</label><input id="f-tel" type="tel" value="'+esc(t?t.tel:"")+'">';
+  h += '<label>Mis notas</label><textarea id="f-nota">'+esc(e.nota||"")+'</textarea>';
+  h += '<div class="botones"><button class="btn" id="f-guardar">Guardar</button><button class="btn sec" id="f-cancelar">Cancelar</button></div></div>';
+  return h;
+}
+function abrirForm(t){
+  editando = t ? t.id : null;
+  var f = document.getElementById("formAnadir");
+  f.innerHTML = formulario(t); f.classList.remove("hidden");
+  f.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function cerrarForm(){
+  editando = null;
+  var f = document.getElementById("formAnadir"); f.classList.add("hidden"); f.innerHTML = "";
+}
+function guardarForm(){
+  var v = function(id){ return document.getElementById(id).value.trim(); };
+  var nombre = v("f-nombre");
+  if(!nombre){ document.getElementById("f-nombre").focus(); document.getElementById("f-nombre").style.borderColor="#a50f2d"; return; }
+  var sel = document.getElementById("f-barrio").value, barrio = "", barrioNuevo = "";
+  if(sel==="__otro"){ barrioNuevo = v("f-barrio-nuevo"); if(!barrioNuevo){ document.getElementById("f-barrio-nuevo").focus(); return; } }
+  else if(sel.indexOf("nuevo:")===0){ barrioNuevo = sel.slice(6); }
+  else { barrio = sel; }
+  var datos = {nombre:nombre, barrio:barrio, barrioNuevo:barrioNuevo, dir:v("f-dir"), tapa:v("f-tapa"), tel:v("f-tel"), tipo:"", anio:""};
+  var t;
+  if(editando){
+    t = PROPIAS.filter(function(x){return x.id===editando;})[0];
+    for(var k in datos) t[k] = datos[k];
+  } else {
+    datos.id = "p"+Date.now().toString(36)+Math.floor(Math.random()*1000).toString(36);
+    PROPIAS.push(datos); t = datos;
+  }
+  var e = est(t.id); e.web = v("f-web"); e.nota = document.getElementById("f-nota").value;
+  guardar(); guardarPropias(); cerrarForm(); render();
+  var c = document.getElementById("c-"+t.id); if(c) c.scrollIntoView({block:"center"});
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],#btnAnadir,#f-guardar,#f-cancelar");
+  if(!el) return;
+  if(el.id==="btnAnadir"){ abrirForm(null); return; }
+  if(el.id==="f-guardar"){ guardarForm(); return; }
+  if(el.id==="f-cancelar"){ cerrarForm(); return; }
+  if(el.dataset.editar){
+    abrirForm(PROPIAS.filter(function(x){return x.id===el.dataset.editar;})[0]); return;
+  }
+  if(el.dataset.borrar){
+    var id = el.dataset.borrar;
+    if(borrando===id){
+      PROPIAS = PROPIAS.filter(function(x){return x.id!==id;}); delete ESTADO[id]; borrando = null;
+      guardar(); guardarPropias(); render();
+    } else { borrando = id; mantenerScroll(true); }
+    return;
+  }
+  if(el.dataset.hecha){
+    var e1 = est(el.dataset.hecha); e1.hecha = !e1.hecha; guardar(); mantenerScroll();
+  } else if(el.dataset.fav){
+    var e2 = est(el.dataset.fav); e2.fav = !e2.fav; guardar(); mantenerScroll();
+  } else if(el.dataset.f){
+    filtro = el.dataset.f;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtros .chip"), function(c){ c.classList.toggle("on", c.dataset.f===filtro); });
+    render();
+  }
+});
+document.addEventListener("change", function(ev){
+  var t = ev.target;
+  if(t.id==="f-barrio"){ document.getElementById("f-barrio-nuevo").classList.toggle("hidden", t.value!=="__otro"); return; }
+  if(t.dataset && t.dataset.web){ est(t.dataset.web).web = t.value.trim(); guardar(); mantenerScroll(true); }
+});
+function mantenerScroll(){
+  var y = window.scrollY;
+  var abiertos = Array.prototype.map.call(document.querySelectorAll("details[open]"), function(d){ return d.closest(".card").id; });
+  render();
+  abiertos.forEach(function(id){ var c=document.getElementById(id); if(c){ var d=c.querySelector("details"); if(d) d.open=true; } });
+  window.scrollTo(0,y);
+}
+document.addEventListener("input", function(ev){
+  var t = ev.target;
+  if(t.dataset && t.dataset.nota){ est(t.dataset.nota).nota = t.value; guardar(); }
+});
+
+function ir(vista){
+  document.getElementById("inicio").classList.toggle("hidden", vista==="rutas");
+  document.getElementById("rutas").classList.toggle("hidden", vista!=="rutas");
+  window.scrollTo(0,0);
+}
+document.getElementById("abrirRutas").addEventListener("click", function(){
+  try{ history.pushState({v:"rutas"},"","#rutas"); }catch(e){}
+  ir("rutas");
+});
+document.getElementById("volver").addEventListener("click", function(){
+  if(location.hash==="#rutas" && history.length>1){ history.back(); } else { try{ history.replaceState({},"","./"); }catch(e){} ir("inicio"); }
+});
+window.addEventListener("popstate", function(){ ir(location.hash==="#rutas" ? "rutas" : "inicio"); });
+
+/* ---------- Inicio ---------- */
+cargar();
+render();
+if(location.hash==="#rutas") ir("rutas");
+
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>
