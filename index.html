@@ -122,6 +122,10 @@
   .rdatos{display:flex;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--vino2);margin:6px 0}
   .tramo{margin:2px 0 2px 20px;padding-left:18px;border-left:4px dotted var(--mostaza);color:var(--gris);font-size:.9rem;min-height:30px;display:flex;align-items:center}
   .desc{margin:8px 0;font-size:1rem}
+  .menu .tile{position:relative;padding-right:56px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .asa{position:absolute;right:0;top:0;bottom:0;width:52px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#9aa5bf;touch-action:none;cursor:grab}
+  .tile.arrastrando{opacity:.92;box-shadow:0 8px 22px rgba(0,0,0,.28);transform:scale(1.02);z-index:5;position:relative}
+  body.moviendo{overflow:hidden}
 </style>
 </head>
 <body>
@@ -135,16 +139,19 @@
     </div>
     <div class="menu">
       <button class="tile" id="abrirRutas">
-        <b>🍷 Rutas tabernas</b>
+        <b>🍷 Rutas tabernas</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
       </button>
       <button class="tile" id="abrirTapas">
-        <b>🥓 Tapas típicas</b>
+        <b>🥓 Tapas típicas</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
       </button>
       <button class="tile" id="abrirMuseos">
-        <b>🖼️ Museos y salas</b>
+        <b>🖼️ Museos y salas</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
       </button>
       <button class="tile" id="abrirPaseos">
-        <b>🚶 Rutas andando</b>
+        <b>🚶 Rutas andando</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
+      </button>
+      <button class="tile" id="abrirComer">
+        <b>⭐ Restaurantes</b><span class="asa" aria-label="Arrastrar para mover">⠿</span>
       </button>
     </div>
   </main>
@@ -224,6 +231,26 @@
     </div>
   </main>
   <footer>Los enlaces llevan a webs oficiales de turismo. Horarios y precios cambian: confírmalos antes de ir.</footer>
+</div>
+
+<div id="comer" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverComer" aria-label="Volver">‹ Madrid</button>
+      <h1>Restaurantes</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceC"></div>
+    <div class="acciones tres" id="filtrosC">
+      <button class="chip on" data-fc="todas">Todas</button>
+      <button class="chip" data-fc="pendientes">Pendientes</button>
+      <button class="chip" data-fc="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaC"></div>
+  </main>
+  <footer>Distinciones: Guía Michelin 2027 (gala del 1 de diciembre de 2026) y Soles Guía Repsol 2026. Pulsa «Cómo llegar» para ver en Google Maps su puntuación y reseñas actuales. Precios y menús cambian: reserva con antelación y confírmalos antes.</footer>
 </div>
 
 <div id="museos" class="hidden">
@@ -827,6 +854,155 @@ var PASEOS = [
 ];
 var rutaP = null, mapaP = null, capaP = null;
 
+/* ---------- Restaurantes ---------- */
+var COMER_GRUPOS = [
+ {id:"alta", nombre:"Michelin ★★★ y ★★"},
+ {id:"una", nombre:"Michelin ★"},
+ {id:"soles", nombre:"Soles Repsol"},
+ {id:"bib", nombre:"Bib Gourmand"},
+ {id:"valorados", nombre:"Muy bien valorados"}
+];
+var COMER = [
+ {id:"r-diverxo", grupo:"alta", nombre:"DiverXO", tipo:"Cocina creativa y vanguardista", etq:"Distinción",
+  tapa:"★★★ Michelin · ☀☀☀ Repsol", det:"El único tres estrellas Michelin de Madrid, del chef Dabiz Muñoz. Hay que reservar con muchos meses de antelación.", mapq:"DiverXO Madrid"},
+ {id:"r-emi", grupo:"alta", nombre:"EMi", tipo:"Cocina nórdica y coreana", etq:"Distinción",
+  tapa:"★★ Michelin (segunda estrella en 2027) · ☀ Repsol", det:"Subió de una a dos estrellas en la gala de 2027. Está en Chamberí.", mapq:"EMi restaurante Madrid"},
+ {id:"r-freixa", grupo:"alta", nombre:"Ramón Freixa Atelier", tipo:"Alta cocina, menú degustación", etq:"Distinción",
+  tapa:"★★ Michelin · ☀☀☀ Repsol", det:"Barra exclusiva para unos diez comensales, en el barrio de Salamanca. Recuperó las dos estrellas en 2026 y estrenó los tres Soles ese año.", mapq:"Ramón Freixa Atelier Madrid"},
+ {id:"r-coque", grupo:"alta", nombre:"Coque", tipo:"Cocina creativa", etq:"Distinción",
+  tapa:"★★ Michelin · ☀☀☀ Repsol · Estrella verde", det:"Cocina creativa con elaboraciones de su finca de El Jaral de la Mira. Tiene también la Estrella verde Michelin.", mapq:"Coque restaurante Madrid"},
+ {id:"r-deessa", grupo:"alta", nombre:"Deessa", tipo:"Cocina mediterránea", etq:"Distinción",
+  tapa:"★★ Michelin", det:"En el Mandarin Oriental Ritz, con Quique Dacosta como chef ejecutivo.", dir:"Mandarin Oriental Ritz", mapq:"Deessa Mandarin Oriental Ritz Madrid"},
+ {id:"r-dstage", grupo:"alta", nombre:"DSTAgE", tipo:"Cocina contemporánea", etq:"Distinción",
+  tapa:"★★ Michelin · ☀☀☀ Repsol · Estrella verde", det:"De Diego Guerrero, en la calle Regueros.", dir:"Calle Regueros", mapq:"DSTAgE Diego Guerrero Madrid"},
+ {id:"r-roncero", grupo:"alta", nombre:"Paco Roncero Restaurante (La Terraza del Casino)", tipo:"Vanguardia", etq:"Distinción",
+  tapa:"★★ Michelin · ☀☀☀ Repsol", det:"Vanguardia culinaria en el Real Casino de Madrid, con los aceites de oliva como hilo conductor.", mapq:"Paco Roncero Restaurante Casino de Madrid"},
+ {id:"r-smoked", grupo:"alta", nombre:"Smoked Room", tipo:"Brasas y ahumados, formato omakase", etq:"Distinción",
+  tapa:"★★ Michelin · ☀☀ Repsol", det:"Alcanzó los dos Soles Repsol en 2026, dos años después de abrir con dos estrellas Michelin.", mapq:"Smoked Room Madrid"},
+
+ {id:"r-abarra", grupo:"una", nombre:"A'Barra", tipo:"Cocina tradicional renovada", etq:"Distinción", tapa:"★ Michelin", mapq:"A'Barra restaurante Madrid"},
+ {id:"r-cebo", grupo:"una", nombre:"CEBO", tipo:"Producto y sabor natural", etq:"Distinción", tapa:"★ Michelin", mapq:"CEBO restaurante Madrid"},
+ {id:"r-chispa", grupo:"una", nombre:"Chispa Bistró", tipo:"Cocina argentina", etq:"Distinción", tapa:"★ Michelin", mapq:"Chispa Bistró Madrid"},
+ {id:"r-clos", grupo:"una", nombre:"Clos Madrid", tipo:"Alta cocina", etq:"Distinción", tapa:"★ Michelin", det:"Detrás está el sumiller Marcos Granda.", mapq:"Clos Madrid restaurante"},
+ {id:"r-corral", grupo:"una", nombre:"Corral de la Morería Gastronómico", tipo:"Alta cocina con tablao flamenco", etq:"Distinción", tapa:"★ Michelin · ☀☀☀ Repsol", det:"Alta cocina unida al tablao flamenco, en La Latina.", mapq:"Corral de la Morería Madrid"},
+ {id:"r-desde1911", grupo:"una", nombre:"Desde 1911", tipo:"Cocina de producto", etq:"Distinción", tapa:"★ Michelin", det:"Su jefe de sala, Abel Valverde, recibió el Premio Michelin al Servicio 2026.", mapq:"Desde 1911 restaurante Madrid"},
+ {id:"r-invernadero", grupo:"una", nombre:"El Invernadero", tipo:"Cocina vegetal", etq:"Distinción", tapa:"★ Michelin · Estrella verde", mapq:"El Invernadero restaurante Madrid"},
+ {id:"r-eter", grupo:"una", nombre:"Èter", tipo:"Cocina latinoamericana", etq:"Distinción", tapa:"★ Michelin", det:"Entró en la guía en 2026 con su primera estrella.", mapq:"Èter restaurante Madrid"},
+ {id:"r-gaytan", grupo:"una", nombre:"Gaytán", tipo:"Alta cocina", etq:"Distinción", tapa:"★ Michelin", mapq:"Gaytán restaurante Madrid"},
+ {id:"r-gofio", grupo:"una", nombre:"Gofio", tipo:"Cocina canaria", etq:"Distinción", tapa:"★ Michelin", mapq:"Gofio restaurante Madrid"},
+ {id:"r-tasqueria", grupo:"una", nombre:"La Tasquería", tipo:"Casquería madrileña", etq:"Distinción", tapa:"★ Michelin", mapq:"La Tasquería Madrid"},
+ {id:"r-sociedad", grupo:"una", nombre:"La Sociedad Gastronomika", tipo:"Cocina vasca con guiños castizos", etq:"Distinción", tapa:"★ Michelin (novedad 2027)", det:"Del chef Nicolau Sitohang.", mapq:"La Sociedad Gastronomika Madrid"},
+ {id:"r-osa", grupo:"una", nombre:"OSA", tipo:"Alta cocina", etq:"Distinción", tapa:"★ Michelin", mapq:"OSA restaurante Madrid"},
+ {id:"r-pabu", grupo:"una", nombre:"Pabú", tipo:"Cocina vegetal", etq:"Distinción", tapa:"★ Michelin · ☀ Repsol", mapq:"Pabú restaurante Madrid"},
+ {id:"r-quimbaya", grupo:"una", nombre:"Quimbaya", tipo:"Cocina colombiana de autor", etq:"Distinción", tapa:"★ Michelin", det:"Primer restaurante de cocina colombiana de autor de Madrid, con el chef Edwin Rodríguez.", mapq:"Quimbaya restaurante Madrid"},
+ {id:"r-ravioxo", grupo:"una", nombre:"RavioXO", tipo:"Alta cocina", etq:"Distinción", tapa:"★ Michelin", mapq:"RavioXO Madrid"},
+ {id:"r-saddle", grupo:"una", nombre:"Saddle", tipo:"Alta cocina", etq:"Distinción", tapa:"★ Michelin · ☀☀ Repsol (guía 2025)", mapq:"Saddle restaurante Madrid"},
+ {id:"r-sen", grupo:"una", nombre:"Sen Omakase", tipo:"Cocina japonesa kaiseki", etq:"Distinción", tapa:"★ Michelin · ☀ Repsol", mapq:"Sen Omakase Madrid"},
+ {id:"r-toki", grupo:"una", nombre:"Toki", tipo:"Cocina japonesa", etq:"Distinción", tapa:"★ Michelin", mapq:"Toki restaurante Madrid"},
+ {id:"r-ugochan", grupo:"una", nombre:"Ugo Chan", tipo:"Cocina japonesa", etq:"Distinción", tapa:"★ Michelin · ☀☀ Repsol (guía 2025)", mapq:"Ugo Chan Madrid"},
+ {id:"r-velasco", grupo:"una", nombre:"VelascoAbellà", tipo:"Cocina de mercado", etq:"Distinción", tapa:"★ Michelin · ☀☀ Repsol", det:"De Óscar Velasco y Montse Abellá, en Chamartín.", dir:"Calle Víctor Andrés Belaunde, 25", mapq:"VelascoAbellà Madrid"},
+ {id:"r-yugo", grupo:"una", nombre:"Yugo The Bunker", tipo:"Cocina japonesa", etq:"Distinción", tapa:"★ Michelin", mapq:"Yugo The Bunker Madrid"},
+
+ {id:"r-bascoat", grupo:"soles", nombre:"Bascoat", tipo:"Alta cocina", etq:"Distinción", tapa:"☀☀ Repsol", det:"Dos Soles Repsol en la edición 2026.", mapq:"Bascoat restaurante Madrid"},
+ {id:"r-freixatrad", grupo:"soles", nombre:"Ramón Freixa Tradición", tipo:"Cocina de tradición, más asequible", etq:"Distinción", tapa:"☀ Repsol", det:"El comedor más asequible de Ramón Freixa.", mapq:"Ramón Freixa Tradición Madrid"},
+ {id:"r-otoro", grupo:"soles", nombre:"Otoro Jukusei", tipo:"Cocina japonesa", etq:"Distinción", tapa:"☀ Repsol", mapq:"Otoro Jukusei Madrid"},
+ {id:"r-desborre", grupo:"soles", nombre:"Desborre", tipo:"", etq:"Distinción", tapa:"☀ Repsol", mapq:"Desborre restaurante Madrid"},
+ {id:"r-tresde", grupo:"soles", nombre:"Trèsde", tipo:"", etq:"Distinción", tapa:"☀ Repsol", dir:"Cava Alta, 17", mapq:"Trèsde Cava Alta 17 Madrid"},
+ {id:"r-33", grupo:"soles", nombre:"Los 33", tipo:"", etq:"Distinción", tapa:"☀ Repsol", mapq:"Los 33 restaurante Madrid"},
+ {id:"r-bancal", grupo:"soles", nombre:"Bancal", tipo:"", etq:"Distinción", tapa:"☀ Repsol", mapq:"Bancal restaurante Madrid"},
+
+ {id:"r-bacira", grupo:"bib", nombre:"Bacira", tipo:"Cocina fusión", etq:"Distinción", tapa:"Bib Gourmand (lista Michelin 2025)", det:"El Bib Gourmand premia buena cocina a precio moderado.", dir:"Calle Castillo, 16", mapq:"Bacira Castillo 16 Madrid",
+  aviso:"Es el único Bib Gourmand que he podido confirmar por nombre. La lista completa está en la web de Michelin.", web:"https://guide.michelin.com/es/es/best-of/las-mejores-mesas-a-menos-de-40-eu-en-madrid"},
+
+ {id:"r-paula", grupo:"valorados", nombre:"Taberna de Paula", tipo:"Taberna", etq:"Valoración", tapa:"9,2 sobre 10 en GastroRanking", det:"Casi 11.300 opiniones. Cuestan menos de 20 € según esa web.", dir:"Barrio de Arapiles", mapq:"Taberna de Paula Madrid"},
+ {id:"r-kiboka", grupo:"valorados", nombre:"Kiboka", tipo:"Cocina japonesa", etq:"Valoración", tapa:"9,2 sobre 10 en GastroRanking", det:"Unas 6.400 opiniones; entre 20 y 30 € según esa web. Barrio de Lista.", mapq:"Kiboka Madrid"},
+ {id:"r-olivo", grupo:"valorados", nombre:"Taberna del Olivo", tipo:"Arroces", etq:"Valoración", tapa:"Muy bien valorada en GastroRanking", det:"Los clientes elogian sus arroces. Barrio de Lista.", mapq:"Taberna del Olivo Madrid"},
+ {id:"r-carboneras", grupo:"valorados", nombre:"Las Carboneras", tipo:"Cocina española", etq:"Valoración", tapa:"9,3 sobre 10 en GastroRanking", det:"Unas 3.800 opiniones; 60–100 € según esa web. Barrio de Palacio.", mapq:"Las Carboneras Madrid"},
+ {id:"r-tormo", grupo:"valorados", nombre:"El Tormo", tipo:"Cocina española", etq:"Valoración", tapa:"9,3 sobre 10 en GastroRanking", det:"Unas 2.200 opiniones; 30–45 € según esa web. Cerca del Palacio Real.", mapq:"El Tormo Madrid"},
+ {id:"r-horcher", grupo:"valorados", nombre:"Horcher", tipo:"Cocina clásica", etq:"Valoración", tapa:"En el top 15 de la guía Macarfi 2026", mapq:"Horcher restaurante Madrid"},
+ {id:"r-estimar", grupo:"valorados", nombre:"Estimar Madrid", tipo:"Cocina de pescado y marisco", etq:"Valoración", tapa:"En el top 15 de la guía Macarfi 2026", mapq:"Estimar Madrid restaurante"}
+];
+var filtroC = "todas", grupoC = "todos";
+function renderComer(){
+  var ix = "";
+  COMER_GRUPOS.forEach(function(g){
+    var n = COMER.filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn'+(grupoC===g.id?' on':'')+'" data-gc="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(grupoC==="todos"?' on':'')+'" data-gc="todos"><b>Todos</b></button>';
+  document.getElementById("indiceC").innerHTML = ix;
+  var html = "", algo = false;
+  COMER_GRUPOS.forEach(function(g){
+    if(grupoC!=="todos" && grupoC!==g.id) return;
+    var piezas = "", k = 0;
+    COMER.forEach(function(t){
+      if(t.grupo!==g.id) return;
+      k++;
+      var e = est(t.id);
+      if(filtroC==="pendientes" && e.hecha) return;
+      if(filtroC==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, k, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaC").innerHTML = html;
+}
+
+/* ---------- Orden de los botones de inicio (arrastrar) ---------- */
+function ordenarInicio(){
+  var menu = document.querySelector(".menu"), orden = [];
+  try{ orden = JSON.parse(localStorage.getItem("madrid_orden_v1")||"[]"); }catch(e){}
+  orden.forEach(function(id){ var t = document.getElementById(id); if(t && t.parentNode===menu) menu.appendChild(t); });
+  var arrastre = null, temporizador = null, inicio = null, ultimoArrastre = 0;
+  function guardarOrden(){
+    var ids = Array.prototype.map.call(menu.querySelectorAll(".tile"), function(t){return t.id;});
+    try{ localStorage.setItem("madrid_orden_v1", JSON.stringify(ids)); }catch(e){}
+  }
+  function empezar(t){
+    arrastre = t; t.classList.add("arrastrando"); document.body.classList.add("moviendo");
+    if(navigator.vibrate){ try{ navigator.vibrate(30); }catch(e){} }
+  }
+  function mover(y){
+    var otros = Array.prototype.filter.call(menu.querySelectorAll(".tile"), function(x){return x!==arrastre;});
+    var antes = null;
+    for(var i=0;i<otros.length;i++){
+      var r = otros[i].getBoundingClientRect();
+      if(y < r.top + r.height/2){ antes = otros[i]; break; }
+    }
+    if(antes){ if(arrastre.nextElementSibling!==antes) menu.insertBefore(arrastre, antes); }
+    else if(menu.lastElementChild!==arrastre) menu.appendChild(arrastre);
+  }
+  function terminar(){
+    clearTimeout(temporizador); temporizador = null;
+    if(arrastre){ arrastre.classList.remove("arrastrando"); arrastre = null; document.body.classList.remove("moviendo"); ultimoArrastre = Date.now(); guardarOrden(); }
+    inicio = null;
+  }
+  Array.prototype.forEach.call(menu.querySelectorAll(".tile"), function(t){
+    t.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
+    t.addEventListener("pointerdown", function(ev){
+      if(ev.button && ev.button!==0) return;
+      inicio = {x:ev.clientX, y:ev.clientY, id:ev.pointerId};
+      if(ev.target.closest(".asa")){ empezar(t); try{ t.setPointerCapture(ev.pointerId); }catch(e){} return; }
+      temporizador = setTimeout(function(){ empezar(t); try{ t.setPointerCapture(inicio.id); }catch(e){} }, 450);
+    });
+    t.addEventListener("pointermove", function(ev){
+      if(arrastre) return;
+      if(temporizador && inicio && (Math.abs(ev.clientX-inicio.x)>8 || Math.abs(ev.clientY-inicio.y)>8)){ clearTimeout(temporizador); temporizador = null; }
+    });
+    t.addEventListener("pointerup", terminar);
+    t.addEventListener("pointercancel", terminar);
+    t.addEventListener("click", function(ev){
+      if(Date.now()-ultimoArrastre<400){ ev.stopImmediatePropagation(); ev.preventDefault(); }
+    }, true);
+  });
+  document.addEventListener("pointermove", function(ev){ if(arrastre) mover(ev.clientY); });
+  document.addEventListener("pointerup", terminar);
+  document.addEventListener("pointercancel", terminar);
+  document.addEventListener("touchmove", function(ev){ if(arrastre) ev.preventDefault(); }, {passive:false});
+}
+
+
 function kmEntre(a,b){
   var R=6371, r=Math.PI/180, dx=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r), dy=(b[0]-a[0])*r;
   return Math.sqrt(dx*dx+dy*dy)*R;
@@ -1180,9 +1356,15 @@ function guardarForm(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener("click", function(ev){
-  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],[data-gp],#otrasP,#btnAnadir,#f-guardar,#f-cancelar");
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],[data-gp],[data-fc],[data-gc],#otrasP,#btnAnadir,#f-guardar,#f-cancelar");
   if(!el) return;
   if(el.dataset.salto){ grupoT = el.dataset.salto; renderTapas(); return; }
+  if(el.dataset.gc){ grupoC = el.dataset.gc; renderComer(); return; }
+  if(el.dataset.fc){
+    filtroC = el.dataset.fc;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosC .chip"), function(c){ c.classList.toggle("on", c.dataset.fc===filtroC); });
+    renderComer(); return;
+  }
   if(el.dataset.gp){ rutaP = el.dataset.gp; renderPaseos(); window.scrollTo(0,0); return; }
   if(el.id==="otrasP"){ rutaP = null; renderPaseos(); window.scrollTo(0,0); return; }
   if(el.dataset.gm){ grupoM = el.dataset.gm; renderMuseos(); return; }
@@ -1229,7 +1411,7 @@ document.addEventListener("change", function(ev){
 function mantenerScroll(){
   var y = window.scrollY;
   var abiertos = Array.prototype.map.call(document.querySelectorAll("details[open]"), function(d){ return d.closest(".card").id; });
-  if(seccion==="tapas") renderTapas(); else if(seccion==="museos") renderMuseos(); else if(seccion==="paseos") renderPaseos(); else render();
+  if(seccion==="tapas") renderTapas(); else if(seccion==="museos") renderMuseos(); else if(seccion==="paseos") renderPaseos(); else if(seccion==="comer") renderComer(); else render();
   abiertos.forEach(function(id){ var c=document.getElementById(id); if(c){ var d=c.querySelector("details"); if(d) d.open=true; } });
   window.scrollTo(0,y);
 }
@@ -1239,15 +1421,17 @@ document.addEventListener("input", function(ev){
 });
 
 function aplicar(){
-  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas"), enMuseos = (h==="#museos"), enPaseos = (h==="#paseos");
-  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas || enMuseos || enPaseos);
+  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas"), enMuseos = (h==="#museos"), enPaseos = (h==="#paseos"), enComer = (h==="#comer");
+  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas || enMuseos || enPaseos || enComer);
   document.getElementById("rutas").classList.toggle("hidden", !enRutas);
   document.getElementById("tapas").classList.toggle("hidden", !enTapas);
   document.getElementById("museos").classList.toggle("hidden", !enMuseos);
   document.getElementById("paseos").classList.toggle("hidden", !enPaseos);
-  seccion = enTapas ? "tapas" : (enPaseos ? "paseos" : enMuseos ? "museos" : (enRutas ? "rutas" : "inicio"));
+  document.getElementById("comer").classList.toggle("hidden", !enComer);
+  seccion = enTapas ? "tapas" : (enComer ? "comer" : enPaseos ? "paseos" : enMuseos ? "museos" : (enRutas ? "rutas" : "inicio"));
   if(enMuseos){ borrando = null; renderMuseos(); }
   if(enPaseos){ rutaP = null; renderPaseos(); }
+  if(enComer){ borrando = null; renderComer(); }
   if(enTapas){ borrando = null; renderTapas(); }
   if(enRutas){
     vista = h.indexOf("#b-")===0 ? decodeURIComponent(h.slice(3)) : "indice";
@@ -1264,6 +1448,10 @@ function ir(hash){
 document.getElementById("abrirRutas").addEventListener("click", function(){ ir("#rutas"); });
 document.getElementById("abrirTapas").addEventListener("click", function(){ ir("#tapas"); });
 document.getElementById("abrirMuseos").addEventListener("click", function(){ ir("#museos"); });
+document.getElementById("abrirComer").addEventListener("click", function(){ ir("#comer"); });
+document.getElementById("volverComer").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
 document.getElementById("abrirPaseos").addEventListener("click", function(){ ir("#paseos"); });
 document.getElementById("volverPaseos").addEventListener("click", function(){
   if(rutaP){ rutaP = null; renderPaseos(); window.scrollTo(0,0); return; }
@@ -1284,6 +1472,7 @@ window.addEventListener("hashchange", aplicar);
 
 /* ---------- Inicio ---------- */
 cargar();
+ordenarInicio();
 aplicar();
 
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
