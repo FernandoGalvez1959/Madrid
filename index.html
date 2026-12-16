@@ -107,6 +107,7 @@
   .bbtn:active{background:#f6ecd6}
   .bbtn b{display:block;font-size:1.02rem;line-height:1.2;color:var(--tinta)}
   .bbtn span{font-size:.8rem;color:var(--gris)}
+  .bbtn.on{background:#fff3cf;border-color:var(--mostaza)}
   .bbtn.ancho{grid-column:1/-1;text-align:center;min-height:50px;border-left-width:2px;border-color:var(--vino)}
   #mapa{height:420px;border:2px solid var(--linea);border-radius:14px;margin:6px 0 4px;z-index:0}
   .nota-mapa{font-size:.8rem;color:var(--gris);text-align:center;margin:0 0 10px}
@@ -482,7 +483,7 @@ var TAPAS = [
   det:"Pequeño sándwich de oreja a la plancha con salsa brava. También sirve raciones, bocadillos y casquería.",
   aviso:"Tiene Solete de la Guía Repsol. Es un buen plan antes o después de la Pradera de San Isidro."}
 ];
-var filtroT = "todas", seccion = "inicio";
+var filtroT = "todas", grupoT = "todos", seccion = "inicio";
 
 /* ---------- Estado ---------- */
 var ESTADO = {};   // id -> {hecha, fav, nota, web}
@@ -625,12 +626,14 @@ function renderTapas(){
   var ix = "";
   TAPAS_GRUPOS.forEach(function(g){
     var n = TAPAS.filter(function(t){return t.grupo===g.id;}).length;
-    ix += '<button class="bbtn" data-salto="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+    ix += '<button class="bbtn'+(grupoT===g.id?' on':'')+'" data-salto="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
   });
+  ix += '<button class="bbtn ancho'+(grupoT==="todos"?' on':'')+'" data-salto="todos"><b>Todas las tapas</b></button>';
   document.getElementById("indiceT").innerHTML = ix;
   var html = "", algo = false;
   TAPAS_GRUPOS.forEach(function(g){
     var piezas = "";
+    if(grupoT!=="todos" && grupoT!==g.id) return;
     TAPAS.forEach(function(t, i){
       if(t.grupo!==g.id) return;
       var e = est(t.id);
@@ -735,7 +738,7 @@ function guardarForm(){
 document.addEventListener("click", function(ev){
   var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],#btnAnadir,#f-guardar,#f-cancelar");
   if(!el) return;
-  if(el.dataset.salto){ var gg = document.getElementById("g-"+el.dataset.salto); if(gg) gg.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if(el.dataset.salto){ grupoT = el.dataset.salto; renderTapas(); return; }
   if(el.dataset.ft){
     filtroT = el.dataset.ft;
     Array.prototype.forEach.call(document.querySelectorAll("#filtrosT .chip"), function(c){ c.classList.toggle("on", c.dataset.ft===filtroT); });
