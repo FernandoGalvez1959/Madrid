@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#7a1f2b">
+<meta name="theme-color" content="#1b2f5e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Madrid">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{
-    --vino:#7a1f2b; --vino2:#5b1520; --crema:#fbf5e9; --papel:#fffdf8;
+    --vino:#1b2f5e; --vino2:#12204a; --crema:#fbf5e9; --papel:#fffdf8;
     --mostaza:#d9a21b; --tinta:#2b2220; --gris:#6f625c; --linea:#e6dac4; --verde:#2f6b3f;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -80,7 +80,7 @@
   .tapa .det{font-size:.95rem;margin-top:3px}
   .datos{font-size:.95rem;color:var(--tinta);margin:8px 0}
   .datos div{margin:2px 0}
-  .aviso{font-size:.9rem;background:#fdebe9;border-left:4px solid var(--vino);padding:8px 10px;border-radius:6px;margin:8px 0}
+  .aviso{font-size:.9rem;background:#e8edf7;border-left:4px solid var(--vino);padding:8px 10px;border-radius:6px;margin:8px 0}
   details{margin-top:8px}
   summary{cursor:pointer;font-weight:700;color:var(--vino);padding:10px 0;min-height:44px;font-size:1rem}
   details p{margin:6px 0}
@@ -102,7 +102,7 @@
   .num.mas{font-size:1.5rem}
   .webin{margin:8px 0}
   .indice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-  .bbtn{display:block;width:100%;text-align:left;background:var(--papel);border:2px solid var(--linea);border-left:10px solid var(--c,#7a1f2b);
+  .bbtn{display:block;width:100%;text-align:left;background:var(--papel);border:2px solid var(--linea);border-left:10px solid var(--c,#1b2f5e);
     border-radius:12px;padding:10px 12px;color:inherit;font-size:1rem;min-height:64px}
   .bbtn:active{background:#f6ecd6}
   .bbtn b{display:block;font-size:1.02rem;line-height:1.2;color:var(--tinta)}
@@ -116,6 +116,12 @@
   .sin-etiquetas .zona{display:none}
   .acciones.tres{grid-template-columns:1fr 1fr 1fr}
   .vacio{text-align:center;color:var(--gris);padding:24px}
+  #mapaP{height:340px;border:2px solid var(--linea);border-radius:14px;margin:10px 0 4px;z-index:0}
+  .pin{background:var(--vino);color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .pin.ok{background:var(--verde)}
+  .rdatos{display:flex;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--vino2);margin:6px 0}
+  .tramo{margin:2px 0 2px 20px;padding-left:18px;border-left:4px dotted var(--mostaza);color:var(--gris);font-size:.9rem;min-height:30px;display:flex;align-items:center}
+  .desc{margin:8px 0;font-size:1rem}
 </style>
 </head>
 <body>
@@ -136,6 +142,9 @@
       </button>
       <button class="tile" id="abrirMuseos">
         <b>🖼️ Museos y salas</b>
+      </button>
+      <button class="tile" id="abrirPaseos">
+        <b>🚶 Rutas andando</b>
       </button>
     </div>
   </main>
@@ -191,6 +200,30 @@
     <div id="listaT"></div>
   </main>
   <footer>Horarios y cartas cambian: conviene llamar antes.</footer>
+</div>
+
+<div id="paseos" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverPaseos" aria-label="Volver">‹ Madrid</button>
+      <h1 id="tituloPaseos">Rutas andando</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceP"></div>
+    <div id="detalleP" class="hidden">
+      <div class="progreso" id="progP"></div>
+      <div class="barra"><i id="barraP"></i></div>
+      <div class="rdatos" id="datosP"></div>
+      <div id="introP" class="intro"></div>
+      <div id="mapaP"></div>
+      <p class="nota-mapa">Trayecto orientativo en línea recta entre paradas. Para el recorrido exacto por las calles usa el botón de abajo.</p>
+      <div class="botones"><a class="btn" id="irP" target="_blank" rel="noopener">🧭 Ruta a pie en Google Maps</a><button class="btn sec" id="otrasP">Otras rutas</button></div>
+      <div id="listaP"></div>
+    </div>
+  </main>
+  <footer>Los enlaces llevan a webs oficiales de turismo. Horarios y precios cambian: confírmalos antes de ir.</footer>
 </div>
 
 <div id="museos" class="hidden">
@@ -733,6 +766,142 @@ var MUSEOS = [
 ];
 var filtroM = "todas", grupoM = "todos";
 
+/* ---------- Rutas andando ---------- */
+var PASEOS = [
+ {id:"austrias", color:"#a50f2d", nombre:"Madrid de los Austrias", corto:"Los Austrias",
+  intro:"El casco más antiguo: de la Puerta del Sol al Palacio Real por plazas, mercados y callejuelas del Madrid del siglo XVII.",
+  paradas:[
+   {n:"Puerta del Sol", c:[40.41694,-3.70361], d:"Centro de la ciudad: aquí está la placa del Kilómetro Cero, la estatua del Oso y el Madroño y el reloj de la Casa de Correos que marca las campanadas de Nochevieja.", u:"https://www.visitmadrid.es/donde-ir-comunidad-madrid/ver-madrid-imprescindibles/puerta-sol-madrid-kilometro-cero-cultura-ocio"},
+   {n:"Plaza Mayor", c:[40.41553,-3.70742], d:"El corazón del Madrid de los Austrias, porticada y cerrada, con la estatua de Felipe III, los murales de la Casa de la Panadería y el Arco de Cuchilleros.", u:"https://www.esmadrid.com/informacion-turistica/plaza-mayor"},
+   {n:"Mercado de San Miguel", c:[40.41544,-3.70892], d:"Mercado de 1916, uno de los pocos de hierro que se conservan en Madrid, convertido en mercado gourmet para picar de pie.", u:"https://www.spain.info/es/lugares-interes/mercado-san-miguel/"},
+   {n:"Plaza de la Villa", c:[40.41531,-3.71083], d:"Plaza medieval y barroca: la Torre de los Lujanes (siglo XV), la Casa de Cisneros y la antigua Casa de la Villa.", u:"https://www.esmadrid.com/informacion-turistica/plaza-de-la-villa"},
+   {n:"Catedral de la Almudena", c:[40.41564,-3.71453], d:"Exterior neoclásico, interior neogótico y cripta neorrománica; tardó más de cien años en terminarse. Entrada gratuita, se pide un euro de donativo.", u:"https://www.esmadrid.com/informacion-turistica/catedral-de-la-almudena"},
+   {n:"Palacio Real", c:[40.41797,-3.71425], d:"El mayor palacio real de Europa occidental: más de 3.000 estancias, con el Salón del Trono pintado por Tiépolo y la Escalera Principal de Sabatini.", u:"https://www.esmadrid.com/informacion-turistica/palacio-real"},
+   {n:"Plaza de Oriente y Teatro Real", c:[40.41850,-3.71140], d:"Plaza semicircular frente al palacio, con jardines y estatuas de reyes. Cierra el paseo el Teatro Real, inaugurado en 1850.", u:"https://www.esmadrid.com/informacion-turistica/jardines-de-la-plaza-de-oriente"}
+  ]},
+ {id:"letras", color:"#1f5fa8", nombre:"Barrio de las Letras", corto:"Las Letras",
+  intro:"El barrio de Cervantes, Lope y Quevedo: versos en el suelo, teatros del Siglo de Oro y terrazas.",
+  paradas:[
+   {n:"Plaza de Santa Ana", c:[40.414688,-3.700811], d:"Centro del barrio, con las estatuas de Calderón y de Lorca frente al Teatro Español, heredero del Corral del Príncipe.", u:"https://www.esmadrid.com/barrios-de-madrid/barrio-letras"},
+   {n:"Calle de Huertas", c:[40.41400,-3.69870], d:"Cruza el barrio de punta a punta, desde la plaza del Ángel hasta Platería Martínez, con fragmentos de obras de grandes autores en el suelo.", u:"https://www.spain.info/es/descubrir-espana/madrid-barrio-letras/"},
+   {n:"Casa Museo Lope de Vega", c:[40.41380,-3.69780], d:"Casa donde vivió y murió Lope de Vega, en la calle Cervantes. Se visita con reserva previa gratuita.", u:"https://www.esmadrid.com/node/69309"},
+   {n:"Plaza de las Cortes (Congreso)", c:[40.41575,-3.69625], d:"Plaza del Congreso de los Diputados, con los leones de bronce a la entrada y la estatua de Cervantes cerca.", u:"https://www.esmadrid.com/barrios-de-madrid/barrio-letras"},
+   {n:"Fuente de Neptuno", c:[40.41538,-3.69455], d:"Fuente neoclásica del Paseo del Prado, con el dios de los mares en su carro. Frente al Prado y el Ritz; punto de celebración del Atlético.", u:"https://www.esmadrid.com/informacion-turistica/fuente-de-neptuno"}
+  ]},
+ {id:"arte", color:"#2f6b3f", nombre:"Cibeles, Retiro y Paseo del Arte", corto:"Retiro y Arte",
+  intro:"El eje monumental, Patrimonio Mundial, de Cibeles al Retiro y de ahí a los grandes museos y al jardín tropical de Atocha.",
+  paradas:[
+   {n:"Fuente de Cibeles", c:[40.41972,-3.69317], d:"Símbolo de Madrid (1782). Alrededor se alzan el Palacio de Cibeles, el Banco de España, el Palacio de Linares y el de Buenavista.", u:"https://www.spain.info/es/lugares-interes/plaza-cibeles/"},
+   {n:"Puerta de Alcalá", c:[40.41997,-3.68887], d:"Primer arco monumental de este estilo en Europa desde el Imperio romano, mandado hacer por Carlos III. Sus dos caras son distintas.", u:"https://www.visitmadrid.es/donde-ir-comunidad-madrid/ver-madrid-imprescindibles/fuente-cibeles-puerta-alcala-simbolos-madrid"},
+   {n:"Parque del Retiro: Estanque", c:[40.41525,-3.68425], d:"El Estanque Grande, con el monumento a Alfonso XII y barcas de remo. Alrededor, la Rosaleda y el Parterre.", u:"https://www.visitmadrid.es/donde-ir-comunidad-madrid/ver-madrid-imprescindibles/parque-retiro"},
+   {n:"Palacio de Cristal", c:[40.41270,-3.68355], d:"Pabellón de hierro y cristal levantado para la exposición de Filipinas de 1887, junto a un pequeño lago.", u:"https://www.visitmadrid.es/donde-ir-comunidad-madrid/ver-madrid-imprescindibles/parque-retiro"},
+   {n:"Museo del Prado", c:[40.41378,-3.69214], d:"La gran pinacoteca española: Velázquez, Goya, El Bosco, Rubens. Su visita merece una mañana entera.", u:"https://www.esmadrid.com/informacion-turistica/museo-del-prado"},
+   {n:"Real Jardín Botánico", c:[40.41080,-3.69100], d:"Jardín del siglo XVIII pegado al Prado, con invernaderos y colecciones de plantas.", u:"https://www.esmadrid.com/informacion-turistica/real-jardin-botanico"},
+   {n:"Jardín tropical de Atocha", c:[40.40660,-3.68920], d:"Antigua estación convertida en invernadero de 4.000 m² con más de 7.000 plantas, bajo estructura de hierro y cristal. Entrada gratuita.", u:"https://www.esmadrid.com/informacion-turistica/jardin-tropical-estacion-de-atocha"}
+  ]},
+ {id:"granvia", color:"#0f8a8a", nombre:"Chueca, Malasaña y Gran Vía", corto:"Gran Vía y Malasaña",
+  intro:"Del edificio Metrópolis al corazón de Chueca y Malasaña, y de vuelta por la Gran Vía de principios del siglo XX.",
+  paradas:[
+   {n:"Edificio Metrópolis", c:[40.41889,-3.69722], d:"Edificio de 1911 en la esquina de Alcalá con Gran Vía, con su cúpula y la Victoria alada, inicio simbólico de la Gran Vía.", u:"https://www.esmadrid.com/informacion-turistica/edificio-metropolis"},
+   {n:"Mercado de San Antón", c:[40.42283,-3.69834], d:"Mercado de Chueca reformado, con puestos, barras de cocina en directo y terraza con vistas en la azotea.", u:"https://www.spain.info/es/lugares-interes/mercado-san-anton/"},
+   {n:"Plaza de Chueca", c:[40.42285,-3.69740], d:"Plaza central del barrio, que debe su nombre al compositor de zarzuelas Federico Chueca. Terrazas, comercios y mucho ambiente.", u:"https://www.esmadrid.com/barrios-de-madrid/chueca"},
+   {n:"Plaza del Dos de Mayo", c:[40.42697,-3.70406], d:"Corazón de Malasaña, en el solar del Parque de Artillería de Monteleón. Conserva el arco de Monteleón y el monumento a Daoíz y Velarde.", u:"https://www.esmadrid.com/node/69722"},
+   {n:"Edificio Telefónica y Plaza de Callao", c:[40.42040,-3.70560], d:"Telefónica (1929), uno de los primeros rascacielos de Madrid, junto a la animada Plaza de Callao con sus cines y carteles luminosos.", u:"https://www.esmadrid.com/informacion-turistica/edificio-de-telefonica"}
+  ]},
+ {id:"latina", color:"#d9661b", nombre:"La Latina y Lavapiés", corto:"Latina y Lavapiés",
+  intro:"Tapeo en la Cava Baja, el Rastro y el barrio más castizo y multicultural, hasta el Reina Sofía. Mejor un domingo por la mañana.",
+  paradas:[
+   {n:"Cava Baja", c:[40.41180,-3.70870], d:"Calle de antiguas posadas, hoy el gran eje del tapeo, con huevos rotos y vermut. Su día fuerte es el domingo, tras el Rastro.", u:"https://www.barcelo.com/guia-turismo/es/espana/madrid/que-ver/la-latina-madrid/"},
+   {n:"Plaza de Cascorro", c:[40.40966,-3.70708], d:"Punto de partida del Rastro, con la estatua del soldado Eloy Gonzalo.", u:"https://www.visitmadrid.es/hacer/hacer-madrid-planes-experiencias-imperdibles/compras-madrid/rastro-madrid"},
+   {n:"El Rastro (Ribera de Curtidores)", c:[40.40830,-3.70680], d:"El mercadillo más popular y castizo, domingos y festivos de 9 a 15 h aprox. Antigüedades, ropa y curiosidades por callejuelas empinadas.", u:"https://www.esmadrid.com/que-hacer-en-el-rastro"},
+   {n:"Plaza de Lavapiés", c:[40.40860,-3.70130], d:"Centro de un barrio popular y multicultural, con terrazas y tapeo; cerca, la calle Argumosa y el Teatro Valle-Inclán.", u:"https://www.esmadrid.com/node/65536"},
+   {n:"Museo Reina Sofía", c:[40.40876,-3.69456], d:"Cierra el paseo el museo de arte del siglo XX, con el Guernica de Picasso.", u:"https://www.museoreinasofia.es"}
+  ]},
+ {id:"oeste", color:"#8a3fa8", nombre:"Plaza de España, Debod y Parque del Oeste", corto:"Debod y Oeste",
+  intro:"Un paseo corto y tranquilo para ver el atardecer desde el templo egipcio de Debod.",
+  paradas:[
+   {n:"Plaza de España", c:[40.42343,-3.71226], d:"Plaza amplia con el monumento a Cervantes y, al fondo, los edificios de España y Torre de Madrid.", u:"https://www.esmadrid.com/informacion-turistica/plaza-de-espana"},
+   {n:"Templo de Debod", c:[40.42414,-3.71786], d:"Templo egipcio del siglo II a. C., regalo de Egipto, reconstruido en 1975 en el Parque de la Montaña. Abre de martes a domingo; al atardecer, el mirador de detrás es muy buscado.", u:"https://www.esmadrid.com/informacion-turistica/templo-de-debod"},
+   {n:"Parque del Oeste", c:[40.43000,-3.72200], d:"Parque de la ladera hacia el Manzanares, con paseos arbolados, rosaleda y buenas vistas.", u:"https://www.spain.info/es/lugares-interes/parque-oeste/"}
+  ]}
+];
+var rutaP = null, mapaP = null, capaP = null;
+
+function kmEntre(a,b){
+  var R=6371, r=Math.PI/180, dx=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r), dy=(b[0]-a[0])*r;
+  return Math.sqrt(dx*dx+dy*dy)*R;
+}
+function datosRuta(r){
+  var km=0, i, tr=[];
+  for(i=1;i<r.paradas.length;i++){ var k=kmEntre(r.paradas[i-1].c, r.paradas[i].c)*1.3; tr.push(k); km+=k; }
+  return {km:km, tramos:tr, min:Math.round(km/4*60/5)*5};
+}
+function urlPaseo(r){
+  var P=r.paradas, f=function(x){return x.c[0]+","+x.c[1];};
+  var u="https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+f(P[0])+"&destination="+f(P[P.length-1]);
+  if(P.length>2) u+="&waypoints="+P.slice(1,-1).map(f).join("%7C");
+  return u;
+}
+function idP(r,i){ return "w-"+r.id+"-"+(i+1); }
+function renderPaseos(){
+  var ix=document.getElementById("indiceP"), det=document.getElementById("detalleP");
+  if(!rutaP){
+    var h="";
+    PASEOS.forEach(function(r){
+      var d=datosRuta(r), v=r.paradas.filter(function(x,i){return est(idP(r,i)).hecha;}).length;
+      h+='<button class="bbtn" style="--c:'+r.color+'" data-gp="'+r.id+'"><b>'+esc(r.corto)+'</b><span>'+r.paradas.length+' paradas · ≈'+d.km.toFixed(1).replace(".",",")+' km · '+v+' vistas</span></button>';
+    });
+    ix.innerHTML=h; ix.classList.remove("hidden"); det.classList.add("hidden");
+    document.getElementById("tituloPaseos").textContent="Rutas andando";
+    return;
+  }
+  var r=PASEOS.filter(function(x){return x.id===rutaP;})[0];
+  if(!r){ rutaP=null; renderPaseos(); return; }
+  ix.classList.add("hidden"); det.classList.remove("hidden");
+  document.getElementById("tituloPaseos").textContent=r.corto;
+  var d=datosRuta(r), v=0; r.paradas.forEach(function(x,i){ if(est(idP(r,i)).hecha) v++; });
+  document.getElementById("progP").textContent="Paradas vistas: "+v+" de "+r.paradas.length;
+  document.getElementById("barraP").style.width=Math.round(v/r.paradas.length*100)+"%";
+  var hrs=Math.floor(d.min/60), mm=d.min%60;
+  document.getElementById("datosP").innerHTML='<span>🚶 ≈ '+d.km.toFixed(1).replace(".",",")+' km</span><span>⏱ ≈ '+(hrs?hrs+' h ':'')+(mm?mm+' min':'')+' andando</span><span>📍 '+r.paradas.length+' paradas</span>';
+  document.getElementById("introP").innerHTML='<p>'+esc(r.intro)+'</p><p style="color:var(--gris);font-size:.9rem">Distancia y tiempo calculados en línea recta entre paradas más un margen; sin contar las visitas.</p>';
+  document.getElementById("irP").href=urlPaseo(r);
+  var html="";
+  r.paradas.forEach(function(x,i){
+    var id=idP(r,i), e=est(id);
+    html+='<div class="card'+(e.hecha?' hecha':'')+'" id="c-'+id+'"><div class="cab"><div class="num">'+(i+1)+'</div><div><h3>'+esc(x.n)+'</h3></div>';
+    html+='<button class="fav'+(e.fav?' on':'')+'" data-fav="'+id+'" aria-label="Favorita">'+(e.fav?'★':'☆')+'</button></div>';
+    html+='<p class="desc">'+esc(x.d)+'</p>';
+    if(e.nota) html+='<div class="aviso" style="background:#fff8e1;border-left-color:var(--mostaza)"><b>Mi nota:</b> '+esc(e.nota).replace(/\n/g,"<br>")+'</div>';
+    html+='<details><summary>Mis notas</summary><textarea data-nota="'+id+'" placeholder="Qué te pareció, fotos que hacer…">'+esc(e.nota||"")+'</textarea></details>';
+    html+='<div class="botones"><button class="btn peq '+(e.hecha?'ok':'sec')+'" data-hecha="'+id+'">'+(e.hecha?'✔ Vista':'Marcar vista')+'</button>';
+    html+='<a class="btn peq sec" target="_blank" rel="noopener" href="'+esc(x.u)+'">🌐 Más información</a>';
+    html+='<a class="btn peq sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+x.c[0]+','+x.c[1]+'">📍 Cómo llegar</a></div></div>';
+    if(i<r.paradas.length-1) html+='<div class="tramo">⬇ ≈ '+(Math.round(d.tramos[i]*10)/10).toFixed(1).replace(".",",")+' km · '+Math.max(1,Math.round(d.tramos[i]/4*60))+' min</div>';
+  });
+  document.getElementById("listaP").innerHTML=html;
+  dibujarPaseo(r);
+}
+function dibujarPaseo(r){
+  var cont=document.getElementById("mapaP");
+  if(typeof L==="undefined"){ cont.innerHTML='<div class="vacio">El mapa necesita conexión a internet.</div>'; return; }
+  if(!mapaP){
+    mapaP=L.map("mapaP",{zoomControl:true});
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mapaP);
+    capaP=L.layerGroup().addTo(mapaP);
+  }
+  capaP.clearLayers();
+  var pts=r.paradas.map(function(x){return x.c;});
+  L.polyline(pts,{color:r.color,weight:4,dashArray:"8,8",opacity:.9}).addTo(capaP);
+  r.paradas.forEach(function(x,i){
+    var ok=est(idP(r,i)).hecha;
+    var ic=L.divIcon({className:"",html:'<div class="pin'+(ok?' ok':'')+'">'+(i+1)+'</div>',iconSize:[26,26],iconAnchor:[13,13]});
+    L.marker(x.c,{icon:ic}).bindTooltip(x.n).addTo(capaP);
+  });
+  mapaP.fitBounds(L.latLngBounds(pts),{padding:[24,24]});
+  setTimeout(function(){ mapaP.invalidateSize(); mapaP.fitBounds(L.latLngBounds(pts),{padding:[24,24]}); },100);
+}
+
 /* ---------- Estado ---------- */
 var ESTADO = {};   // id -> {hecha, fav, nota, web}
 var PROPIAS = [];  // tabernas añadidas por la persona
@@ -1011,9 +1180,11 @@ function guardarForm(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener("click", function(ev){
-  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],#btnAnadir,#f-guardar,#f-cancelar");
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],[data-gp],#otrasP,#btnAnadir,#f-guardar,#f-cancelar");
   if(!el) return;
   if(el.dataset.salto){ grupoT = el.dataset.salto; renderTapas(); return; }
+  if(el.dataset.gp){ rutaP = el.dataset.gp; renderPaseos(); window.scrollTo(0,0); return; }
+  if(el.id==="otrasP"){ rutaP = null; renderPaseos(); window.scrollTo(0,0); return; }
   if(el.dataset.gm){ grupoM = el.dataset.gm; renderMuseos(); return; }
   if(el.dataset.fm){
     filtroM = el.dataset.fm;
@@ -1058,7 +1229,7 @@ document.addEventListener("change", function(ev){
 function mantenerScroll(){
   var y = window.scrollY;
   var abiertos = Array.prototype.map.call(document.querySelectorAll("details[open]"), function(d){ return d.closest(".card").id; });
-  if(seccion==="tapas") renderTapas(); else if(seccion==="museos") renderMuseos(); else render();
+  if(seccion==="tapas") renderTapas(); else if(seccion==="museos") renderMuseos(); else if(seccion==="paseos") renderPaseos(); else render();
   abiertos.forEach(function(id){ var c=document.getElementById(id); if(c){ var d=c.querySelector("details"); if(d) d.open=true; } });
   window.scrollTo(0,y);
 }
@@ -1068,13 +1239,15 @@ document.addEventListener("input", function(ev){
 });
 
 function aplicar(){
-  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas"), enMuseos = (h==="#museos");
-  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas || enMuseos);
+  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas"), enMuseos = (h==="#museos"), enPaseos = (h==="#paseos");
+  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas || enMuseos || enPaseos);
   document.getElementById("rutas").classList.toggle("hidden", !enRutas);
   document.getElementById("tapas").classList.toggle("hidden", !enTapas);
   document.getElementById("museos").classList.toggle("hidden", !enMuseos);
-  seccion = enTapas ? "tapas" : (enMuseos ? "museos" : (enRutas ? "rutas" : "inicio"));
+  document.getElementById("paseos").classList.toggle("hidden", !enPaseos);
+  seccion = enTapas ? "tapas" : (enPaseos ? "paseos" : enMuseos ? "museos" : (enRutas ? "rutas" : "inicio"));
   if(enMuseos){ borrando = null; renderMuseos(); }
+  if(enPaseos){ rutaP = null; renderPaseos(); }
   if(enTapas){ borrando = null; renderTapas(); }
   if(enRutas){
     vista = h.indexOf("#b-")===0 ? decodeURIComponent(h.slice(3)) : "indice";
@@ -1091,6 +1264,11 @@ function ir(hash){
 document.getElementById("abrirRutas").addEventListener("click", function(){ ir("#rutas"); });
 document.getElementById("abrirTapas").addEventListener("click", function(){ ir("#tapas"); });
 document.getElementById("abrirMuseos").addEventListener("click", function(){ ir("#museos"); });
+document.getElementById("abrirPaseos").addEventListener("click", function(){ ir("#paseos"); });
+document.getElementById("volverPaseos").addEventListener("click", function(){
+  if(rutaP){ rutaP = null; renderPaseos(); window.scrollTo(0,0); return; }
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
 document.getElementById("volverMuseos").addEventListener("click", function(){
   if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
 });
