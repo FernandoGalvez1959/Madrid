@@ -107,6 +107,7 @@
   .bbtn:active{background:#f6ecd6}
   .bbtn b{display:block;font-size:1.02rem;line-height:1.2;color:var(--tinta)}
   .bbtn span{font-size:.8rem;color:var(--gris)}
+  .enruta{font-size:.85rem;color:var(--gris);margin:-6px 0 12px 20px}
   .bbtn.on{background:#fff3cf;border-color:var(--mostaza)}
   .bbtn.ancho{grid-column:1/-1;text-align:center;min-height:50px;border-left-width:2px;border-color:var(--vino)}
   #mapa{height:420px;border:2px solid var(--linea);border-radius:14px;margin:6px 0 4px;z-index:0}
@@ -419,9 +420,34 @@ var TAPAS_GRUPOS = [
   {id:"torreznos", nombre:"Torreznos"},
   {id:"calamares", nombre:"Bocadillo de calamares"},
   {id:"croquetas", nombre:"Croquetas"},
+  {id:"callos", nombre:"Callos a la madrileña"},
+  {id:"bacalao", nombre:"Bacalao frito"},
+  {id:"tortilla", nombre:"Tortilla de patatas"},
+  {id:"rabo", nombre:"Rabo de toro"},
+  {id:"salazones", nombre:"Salazones, mojama y vermut"},
+  {id:"otras", nombre:"Otras clásicas de barra"},
   {id:"gallinejas", nombre:"Gallinejas y entresijos"},
   {id:"oreja", nombre:"Minutejos (oreja con salsa brava)"}
 ];
+/* Tabernas de la ruta que también salen aquí (siguen en Rutas tabernas) */
+var TAPAS_REFS = {
+  calamares:["galayos"],
+  croquetas:["lhardy","alemana","maravillas"],
+  callos:["anciano","suprema","maravillas"],
+  bacalao:["revuelta","labra"],
+  tortilla:["ardosa","alemana"],
+  rabo:["alberto","antonio"],
+  salazones:["venencia","dolores","alfaro","angelsierra"],
+  otras:["abuelo","champi","carmencita","amadeo"]
+};
+function itemsGrupo(gid){
+  var l = TAPAS.filter(function(t){return t.grupo===gid;}).map(function(t){return {t:t, ref:false};});
+  (TAPAS_REFS[gid]||[]).forEach(function(id){
+    var t = TABERNAS.filter(function(x){return x.id===id;})[0];
+    if(t) l.push({t:t, ref:true});
+  });
+  return l;
+}
 var TAPAS = [
  {id:"t-torreznos", grupo:"torreznos", nombre:"Los Torreznos", anio:"Desde 1956", tipo:"Bar de aperitivo",
   dir:"Goya · Alonso Cano · López de Hoyos", mapq:"Los Torreznos Madrid",
@@ -625,7 +651,7 @@ function render(){
 function renderTapas(){
   var ix = "";
   TAPAS_GRUPOS.forEach(function(g){
-    var n = TAPAS.filter(function(t){return t.grupo===g.id;}).length;
+    var n = itemsGrupo(g.id).length;
     ix += '<button class="bbtn'+(grupoT===g.id?' on':'')+'" data-salto="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
   });
   ix += '<button class="bbtn ancho'+(grupoT==="todos"?' on':'')+'" data-salto="todos"><b>Todas las tapas</b></button>';
@@ -634,12 +660,13 @@ function renderTapas(){
   TAPAS_GRUPOS.forEach(function(g){
     var piezas = "";
     if(grupoT!=="todos" && grupoT!==g.id) return;
-    TAPAS.forEach(function(t, i){
-      if(t.grupo!==g.id) return;
-      var e = est(t.id);
+    itemsGrupo(g.id).forEach(function(it, i){
+      var t = it.t, e = est(t.id);
       if(filtroT==="pendientes" && e.hecha) return;
       if(filtroT==="favoritas" && !e.fav) return;
-      piezas += tarjeta(t, i+1, false); algo = true;
+      piezas += tarjeta(t, i+1, false);
+      if(it.ref) piezas += '<div class="enruta">🍷 También está en Rutas tabernas</div>';
+      algo = true;
     });
     if(piezas) html += '<div class="barrio" id="g-'+g.id+'"><span>'+esc(g.nombre)+'</span></div>'+piezas;
   });
