@@ -134,6 +134,9 @@
       <button class="tile" id="abrirTapas">
         <b>🥓 Tapas típicas</b>
       </button>
+      <button class="tile" id="abrirMuseos">
+        <b>🖼️ Museos y salas</b>
+      </button>
     </div>
   </main>
 </div>
@@ -188,6 +191,26 @@
     <div id="listaT"></div>
   </main>
   <footer>Horarios y cartas cambian: conviene llamar antes.</footer>
+</div>
+
+<div id="museos" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverMuseos" aria-label="Volver">‹ Madrid</button>
+      <h1>Museos y salas</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceM"></div>
+    <div class="acciones tres" id="filtrosM">
+      <button class="chip on" data-fm="todas">Todas</button>
+      <button class="chip" data-fm="pendientes">Pendientes</button>
+      <button class="chip" data-fm="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaM"></div>
+  </main>
+  <footer>Horarios, precios y exposiciones cambian: confírmalos en la web oficial antes de ir.</footer>
 </div>
 
 <script src="leaflet.js"></script>
@@ -511,6 +534,205 @@ var TAPAS = [
 ];
 var filtroT = "todas", grupoT = "todos", seccion = "inicio";
 
+/* ---------- Museos y salas ---------- */
+var MUSEOS_GRUPOS = [
+  {id:"palacio", nombre:"Palacio y Austrias"},
+  {id:"alcala", nombre:"Letras y Alcalá"},
+  {id:"paseo", nombre:"Paseo del Arte"},
+  {id:"recoletos", nombre:"Recoletos y Retiro"},
+  {id:"salamanca", nombre:"Salamanca y Castellana"},
+  {id:"lavapies", nombre:"Lavapiés y Delicias"},
+  {id:"justicia", nombre:"Chueca y Justicia"},
+  {id:"chamberi", nombre:"Chamberí"},
+  {id:"moncloa", nombre:"Moncloa y Conde Duque"}
+];
+var MUSEOS = [
+ {id:"m-reina", grupo:"paseo", nombre:"Museo Reina Sofía", tipo:"Arte moderno y contemporáneo", etq:"Qué ver",
+  tapa:"El Guernica, de Picasso",
+  det:"El museo nacional de arte del siglo XX y contemporáneo. Su sede ocupa los edificios Sabatini y Nouvel, junto a la glorieta de Atocha.",
+  dir:"Calle de Santa Isabel, 52", metro:"Atocha",
+  horario:"Lunes y miércoles a sábado 10:00–21:00; domingo 10:00–14:30. Cierra los martes.",
+  precio:"General 12 €",
+  gratis:"Lunes y miércoles a sábado 19:00–21:00; domingo 12:30–14:30.",
+  web:"https://www.museoreinasofia.es"},
+ {id:"m-caixa", grupo:"paseo", nombre:"CaixaForum Madrid", tipo:"Centro cultural y exposiciones", etq:"Qué ver",
+  tapa:"Exposiciones temporales y su jardín vertical",
+  det:"Centro cultural de la Fundación la Caixa, con más de 2.000 m² de salas de exposiciones, auditorio y cafetería.",
+  dir:"Paseo del Prado, 36", metro:"Estación del Arte (L1)", tel:"913 307 300",
+  horario:"Todos los días 10:00–20:00. Cierra el 25 de diciembre y el 1 y 6 de enero.",
+  precio:"Entrada general 6 €",
+  gratis:"Gratis para menores de 16 años, clientes de CaixaBank y carné joven europeo.",
+  web:"https://caixaforum.org/es/madrid"},
+ {id:"m-prado", grupo:"paseo", nombre:"Museo del Prado", tipo:"Pintura", etq:"Qué ver",
+  tapa:"Las Meninas, El jardín de las delicias y La maja desnuda",
+  det:"La gran pinacoteca de Madrid, con Goya, Velázquez y El Greco.",
+  dir:"Paseo del Prado, s/n", metro:"Banco de España · Atocha",
+  horario:"Lunes a sábado 10:00–20:00; domingos y festivos 10:00–19:00.",
+  precio:"General 15 € · reducida 7,50 €",
+  gratis:"Lunes a sábado 18:00–20:00; domingos y festivos 17:00–19:00 (solo colección permanente, en taquilla).",
+  aviso:"En la franja gratuita suele haber cola.",
+  web:"https://www.museodelprado.es"},
+ {id:"m-thyssen", grupo:"paseo", nombre:"Museo Thyssen-Bornemisza", tipo:"Pintura de ocho siglos", etq:"Qué ver",
+  tapa:"Colección permanente",
+  det:"El tercer vértice del Triángulo del Arte, abierto en 1992.",
+  dir:"Paseo del Prado, 8", metro:"Banco de España",
+  horario:"Martes a domingo 10:00–19:00. Lunes 12:00–16:00.",
+  precio:"General unos 13–14 €",
+  gratis:"Lunes 12:00–16:00 (solo colección permanente, en taquilla) y sábados 21:00–23:00.",
+  web:"https://www.museothyssen.org"},
+ {id:"m-encendida", grupo:"lavapies", nombre:"La Casa Encendida", tipo:"Centro de cultura contemporánea", etq:"Qué ver",
+  tapa:"Exposiciones de arte actual",
+  det:"Edificio neomudéjar con exposiciones, cine, conciertos y una terraza con huerto urbano.",
+  dir:"Ronda de Valencia, 2", metro:"Embajadores",
+  horario:"Martes a sábado 10:00–21:00; domingo 10:00–16:00.",
+  gratis:"Acceso libre. Las exposiciones tienen entrada libre.",
+  web:"https://www.lacasaencendida.es"},
+ {id:"m-ico", grupo:"alcala", nombre:"Museo ICO", tipo:"Arquitectura y urbanismo", etq:"Qué ver",
+  tapa:"Exposiciones de arquitectura y urbanismo",
+  det:"El museo de la arquitectura y el urbanismo.",
+  dir:"Calle de Zorrilla, 3", metro:"Sevilla",
+  gratis:"Entrada gratuita todos los días.",
+  aviso:"No he podido comprobar su horario: consúltalo antes de ir."},
+ {id:"m-alcala31", grupo:"alcala", nombre:"Sala Alcalá 31", tipo:"Sala de arte contemporáneo", etq:"Qué ver",
+  tapa:"Exposiciones de arte contemporáneo",
+  det:"Sala de la Comunidad de Madrid en un edificio de Antonio Palacios. Cambia de exposición cada tres o cuatro meses.",
+  dir:"Calle de Alcalá, 31", metro:"Sol · Sevilla",
+  horario:"Martes a sábado 11:00–20:30; domingo 11:00–14:00. Cierra los lunes.",
+  gratis:"Entrada gratuita.",
+  web:"https://www.comunidad.madrid/centros/sala-alcala-31"},
+ {id:"m-circulo", grupo:"alcala", nombre:"Círculo de Bellas Artes", tipo:"Exposiciones y azotea", etq:"Qué ver",
+  tapa:"Exposiciones y la azotea con vistas",
+  det:"Edificio de Antonio Palacios. La azotea tiene vistas de 360° sobre la ciudad.",
+  dir:"Calle de Alcalá, 42", metro:"Sevilla · Banco de España",
+  horario:"Salas de exposiciones: martes a domingo 11:00–14:00 y 17:00–21:00.",
+  precio:"Exposiciones 7 € · azotea 6 €",
+  web:"https://www.circulobellasartes.com"},
+ {id:"m-mapfre", grupo:"recoletos", nombre:"Fundación Mapfre · Sala Recoletos", tipo:"Arte y fotografía", etq:"Qué ver",
+  tapa:"Exposiciones de arte y fotografía",
+  det:"Unos 1.000 m² de salas, abiertos desde 2008. Va encadenando grandes exposiciones.",
+  dir:"Paseo de Recoletos, 23",
+  precio:"General 5 € · reducida 3 €",
+  gratis:"Los lunes de 14:00 a 20:00 (según esMadrid).",
+  aviso:"Las fuentes difieren en el día de entrada gratuita: confírmalo en la web.",
+  web:"https://www.fundacionmapfre.org"},
+ {id:"m-man", grupo:"recoletos", nombre:"Museo Arqueológico Nacional", tipo:"Arqueología", etq:"Qué ver",
+  tapa:"La Dama de Elche y la Dama de Baza",
+  det:"Fundado en 1867, con piezas desde la Prehistoria hasta el siglo XIX.",
+  dir:"Calle de Serrano, 13",
+  horario:"Martes a sábado 9:30–20:00; domingos y festivos 9:30–15:00.",
+  precio:"General 3 € · reducida 1,50 €",
+  gratis:"Menores de 18, mayores de 65 y estudiantes; también el 18 de abril, 18 de mayo, 12 de octubre y 6 de diciembre.",
+  web:"https://www.man.es"},
+ {id:"m-sorolla", grupo:"chamberi", nombre:"Museo Sorolla", tipo:"Casa-museo", etq:"Qué ver",
+  tapa:"La casa y el jardín andaluz del pintor",
+  det:"Alberga la mayor colección de obras de Sorolla, con interiores conservados.",
+  dir:"Paseo del General Martínez Campos, 37", tel:"913 101 584",
+  horario:"Martes a sábado 9:30–20:00; domingos y festivos 10:00–15:00.",
+  precio:"General 3 € · reducida 1,50 €",
+  gratis:"Sábados desde las 14:00 y domingos.",
+  aviso:"Estuvo cerrado por una ampliación y ha reabierto con obras en marcha: confirma días y horas antes de ir."},
+ {id:"m-romanticismo", grupo:"justicia", nombre:"Museo del Romanticismo", tipo:"Palacio del siglo XVIII", etq:"Qué ver",
+  tapa:"Un palacio neoclásico de 1776",
+  det:"Museo estatal con una entrada muy económica.",
+  dir:"Calle de San Mateo, 13", metro:"Tribunal · Alonso Martínez",
+  precio:"General 3 € · reducida 1,50 €",
+  gratis:"Sábados desde las 14:00 y domingos."},
+ {id:"m-historia", grupo:"justicia", nombre:"Museo de Historia de Madrid", tipo:"Museo municipal", etq:"Qué ver",
+  tapa:"La historia de la ciudad",
+  det:"Museo municipal. Los museos municipales de Madrid son gratuitos.",
+  dir:"Calle de Fuencarral, 78", metro:"Tribunal",
+  gratis:"Entrada gratuita.",
+  web:"https://www.madrid.es/museos"},
+ {id:"m-colreales", grupo:"palacio", nombre:"Galería de las Colecciones Reales", tipo:"Museo de la Corona", etq:"Qué ver",
+  tapa:"Los tesoros de Austrias y Borbones",
+  det:"Museo junto al Palacio Real y la catedral de la Almudena, excavado en la roca.",
+  dir:"Calle de Bailén, 8 (acceso por la Plaza de la Armería)",
+  horario:"Lunes a sábado 10:00–20:00; domingos y festivos 10:00–19:00.",
+  precio:"General 14 € · reducida 7 €",
+  gratis:"Lunes a jueves 18:00–20:00."},
+ {id:"m-rabasf", grupo:"alcala", nombre:"Real Academia de Bellas Artes de San Fernando", tipo:"Pintura y escultura", etq:"Qué ver",
+  tapa:"Goya, Velázquez y El Greco",
+  det:"Casi 1.500 pinturas, cientos de esculturas y miles de dibujos, en el Palacio de Goyeneche. Incluye el Gabinete Goya con sus planchas grabadas.",
+  dir:"Calle de Alcalá, 13", metro:"Sevilla · Sol", tel:"915 240 864",
+  horario:"Martes a domingo 10:00–15:00. Cierra los lunes y agosto.",
+  precio:"General 10 € · reducida 5 €",
+  web:"https://www.realacademiabellasartessanfernando.com"},
+ {id:"m-naval", grupo:"paseo", nombre:"Museo Naval", tipo:"Historia marítima", etq:"Qué ver",
+  tapa:"El mapa de Juan de la Cosa, de 1500",
+  det:"El primer mapa conocido de las Américas hecho por un europeo, y restos de la nave San Diego.",
+  dir:"Paseo del Prado, 3", metro:"Banco de España", tel:"915 238 516",
+  horario:"Martes a domingo 10:00–19:00. En agosto 10:00–15:00.",
+  gratis:"Entrada gratuita; se pide una aportación voluntaria de 3 €.",
+  web:"https://armada.defensa.gob.es"},
+ {id:"m-antropologia", grupo:"paseo", nombre:"Museo Nacional de Antropología", tipo:"Culturas del mundo", etq:"Qué ver",
+  tapa:"Piezas de África, América, Asia y Oceanía",
+  det:"El primer museo antropológico de España, junto a Atocha.",
+  dir:"Calle de Alfonso XII, 68", metro:"Atocha", tel:"915 395 995",
+  horario:"Martes a sábado 9:30–20:00; domingos 10:00–15:00.",
+  precio:"General 3 €",
+  gratis:"Sábados desde las 14:00 y domingos; también el 18 de abril, 18 de mayo, 12 de octubre y 6 de diciembre."},
+ {id:"m-artesdec", grupo:"recoletos", nombre:"Museo Nacional de Artes Decorativas", tipo:"Artes aplicadas y diseño", etq:"Qué ver",
+  tapa:"La cocina de azulejos valenciana del siglo XVIII",
+  det:"Más de 70.000 piezas en un palacete cerca del Retiro: cerámica, mobiliario, tejidos, platería y diseño.",
+  dir:"Calle de Montalbán, 12", metro:"Banco de España · Retiro", tel:"915 326 499",
+  horario:"Martes a sábado 9:30–15:00; jueves también 17:00–20:00; domingos y festivos 10:00–15:00.",
+  precio:"General 3 € · reducida 1,50 €",
+  gratis:"Jueves 17:00–20:00, sábados 14:00–15:00 y domingos; exposiciones temporales gratis.",
+  aviso:"Alguna guía da horario hasta las 20:00 de martes a sábado: confírmalo en la web."},
+ {id:"m-lazaro", grupo:"salamanca", nombre:"Museo Lázaro Galdiano", tipo:"Colección privada en un palacete", etq:"Qué ver",
+  tapa:"Goya, El Bosco y los tesoros del coleccionista",
+  det:"Más de 12.600 piezas del editor y coleccionista José Lázaro Galdiano, en el palacio de Parque Florido.",
+  dir:"Calle de Serrano, 122", tel:"915 616 084",
+  horario:"Martes a viernes 9:30–15:00 y 16:30–19:30; sábados y domingos 9:30–15:00. Cierra los lunes.",
+  precio:"General unos 7–8 € · reducida 4–5 €",
+  gratis:"Jueves y viernes 14:00–15:00.",
+  aviso:"Las fuentes difieren en el precio y la franja gratuita: confírmalos en la web.",
+  web:"https://museolazarogaldiano.es"},
+ {id:"m-cnaturales", grupo:"salamanca", nombre:"Museo Nacional de Ciencias Naturales", tipo:"Historia natural", etq:"Qué ver",
+  tapa:"El esqueleto de ballena y el elefante africano",
+  det:"Cerca de la Castellana, con el Real Gabinete de Historia Natural, un calamar gigante y reproducciones de hombres primitivos.",
+  dir:"Calle de José Gutiérrez Abascal, 2", metro:"Gregorio Marañón · Nuevos Ministerios · República Argentina · Ríos Rosas", tel:"914 111 328",
+  horario:"Martes a viernes 10:00–17:00; sábados, domingos y festivos 10:00–20:00. Cierra los lunes.",
+  precio:"General 7 € · reducida 3,50 €",
+  web:"https://www.mncn.csic.es"},
+ {id:"m-ferrocarril", grupo:"lavapies", nombre:"Museo del Ferrocarril", tipo:"Trenes en la estación de Delicias", etq:"Qué ver",
+  tapa:"Locomotoras de vapor en una estación de 1880",
+  det:"Instalado en la antigua estación de Delicias, con herrajes de Eiffel y una de las mayores colecciones ferroviarias de Europa.",
+  dir:"Paseo de las Delicias, 61", metro:"Delicias (L3)", tel:"915 390 085",
+  precio:"General 7 € · reducida 4 €",
+  aviso:"Su horario cambia según la época del año (en verano abre cada día de 10:00 a 15:00): confírmalo en la web.",
+  web:"https://www.museodelferrocarril.org"},
+ {id:"m-cerralbo", grupo:"moncloa", nombre:"Museo Cerralbo", tipo:"Palacio del siglo XIX", etq:"Qué ver",
+  tapa:"El salón de baile y una casa aristocrática con su decoración original",
+  det:"Uno de los pocos palacios del siglo XIX de Madrid que conservan su decoración. Abrió al público en 1944.",
+  dir:"Calle de Ventura Rodríguez, 17", metro:"Plaza de España · Ventura Rodríguez", tel:"915 473 646",
+  horario:"Martes a sábado 9:30–15:00; jueves también 17:00–20:00; domingos y festivos 10:00–15:00. Cierra los lunes.",
+  precio:"General 3 € · reducida 1,50 €",
+  gratis:"Jueves 17:00–20:00, sábados desde las 14:00 y domingos."},
+ {id:"m-traje", grupo:"moncloa", nombre:"Museo del Traje", tipo:"Historia de la indumentaria", etq:"Qué ver",
+  tapa:"La evolución de la moda del siglo XVI a hoy",
+  det:"Más de 30.000 piezas. Inaugurado en 2004 en la Ciudad Universitaria.",
+  dir:"Avenida de Juan de Herrera, 2", metro:"Moncloa (L3 y L6) · Ciudad Universitaria (L6)",
+  horario:"Martes a sábado 9:30–19:00; domingos y festivos 10:00–15:00.",
+  precio:"General 3 € · reducida 1,50 €",
+  gratis:"Sábados por la tarde y domingos."},
+ {id:"m-america", grupo:"moncloa", nombre:"Museo de América", tipo:"Culturas americanas", etq:"Qué ver",
+  tapa:"Piezas precolombinas, etnográficas y virreinales",
+  det:"Más de 25.000 objetos del continente americano, creado en 1941.",
+  dir:"Avenida de los Reyes Católicos, 6", tel:"",
+  horario:"Martes a sábado 9:30–15:00 (jueves también 16:00–19:00); domingos y festivos 10:00–15:00. Cierra los lunes.",
+  precio:"General 3 € · reducida 1,50 €",
+  aviso:"No he encontrado la franja gratuita semanal: consúltala en la web."},
+ {id:"m-abc", grupo:"moncloa", nombre:"Museo ABC de Dibujo e Ilustración", tipo:"Dibujo e ilustración", etq:"Qué ver",
+  tapa:"La Colección ABC, una de las mayores de ilustración del mundo",
+  det:"Unas 150.000 obras de más de 500 artistas, en el Centro Cultural Clara del Rey, en Conde Duque.",
+  dir:"Calle de Amaniel, 29-31", metro:"Noviciado · San Bernardo · Plaza de España · Ventura Rodríguez", tel:"915 222 823",
+  horario:"Martes a sábado 11:00–14:00 y 16:00–20:00. Cierra lunes, domingos y festivos.",
+  gratis:"Entrada gratuita.",
+  web:"https://museo.abc.es"}
+];
+var filtroM = "todas", grupoM = "todos";
+
 /* ---------- Estado ---------- */
 var ESTADO = {};   // id -> {hecha, fav, nota, web}
 var PROPIAS = [];  // tabernas añadidas por la persona
@@ -564,8 +786,8 @@ function tarjeta(t, n, propia){
   var sub = [t.anio, t.tipo].filter(Boolean).join(" · ");
   if(sub) h += '<div class="sub">'+esc(sub)+'</div>';
   h += '</div><button class="fav'+(e.fav?' on':'')+'" data-fav="'+t.id+'" aria-label="Favorita">'+(e.fav?'★':'☆')+'</button></div>';
-  if(t.tapa) h += '<div class="tapa"><div class="et">Qué pedir</div><div class="nom">'+esc(t.tapa)+'</div>'+(t.det?'<div class="det">'+esc(t.det)+'</div>':'')+'</div>';
-  h += '<div class="datos">'+(t.dir?'<div>📍 '+esc(t.dir)+'</div>':'')+(t.metro?'<div>🚇 '+esc(t.metro)+'</div>':'')+'</div>';
+  if(t.tapa) h += '<div class="tapa"><div class="et">'+esc(t.etq||"Qué pedir")+'</div><div class="nom">'+esc(t.tapa)+'</div>'+(t.det?'<div class="det">'+esc(t.det)+'</div>':'')+'</div>';
+  h += '<div class="datos">'+(t.dir?'<div>📍 '+esc(t.dir)+'</div>':'')+(t.metro?'<div>🚇 '+esc(t.metro)+'</div>':'')+(t.horario?'<div>⏰ '+esc(t.horario)+'</div>':'')+(t.precio?'<div>💶 '+esc(t.precio)+'</div>':'')+(t.gratis?'<div>🆓 '+esc(t.gratis)+'</div>':'')+'</div>';
   if(e.nota) h += '<div class="aviso" style="background:#fff8e1;border-left-color:var(--mostaza)"><b>Mi nota:</b> '+esc(e.nota).replace(/\n/g,"<br>")+'</div>';
   if(t.aviso) h += '<div class="aviso">'+esc(t.aviso)+'</div>';
   h += '<details><summary>Más: notas, web e historia</summary>';
@@ -674,6 +896,32 @@ function renderTapas(){
   document.getElementById("listaT").innerHTML = html;
 }
 
+function renderMuseos(){
+  var ix = "";
+  MUSEOS_GRUPOS.forEach(function(g){
+    var n = MUSEOS.filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn'+(grupoM===g.id?' on':'')+'" data-gm="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  ix += '<button class="bbtn ancho'+(grupoM==="todos"?' on':'')+'" data-gm="todos"><b>Todos</b></button>';
+  document.getElementById("indiceM").innerHTML = ix;
+  var html = "", algo = false;
+  MUSEOS_GRUPOS.forEach(function(g){
+    if(grupoM!=="todos" && grupoM!==g.id) return;
+    var piezas = "", k = 0;
+    MUSEOS.forEach(function(t){
+      if(t.grupo!==g.id) return;
+      k++;
+      var e = est(t.id);
+      if(filtroM==="pendientes" && e.hecha) return;
+      if(filtroM==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, k, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaM").innerHTML = html;
+}
+
 /* ---------- Mapa ---------- */
 var ZONAS = {
   palacio:   [[40.4205,-3.7152],[40.4205,-3.7092],[40.4167,-3.7090],[40.4140,-3.7098],[40.4140,-3.7152]],
@@ -763,9 +1011,15 @@ function guardarForm(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener("click", function(ev){
-  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],#btnAnadir,#f-guardar,#f-cancelar");
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],#btnAnadir,#f-guardar,#f-cancelar");
   if(!el) return;
   if(el.dataset.salto){ grupoT = el.dataset.salto; renderTapas(); return; }
+  if(el.dataset.gm){ grupoM = el.dataset.gm; renderMuseos(); return; }
+  if(el.dataset.fm){
+    filtroM = el.dataset.fm;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosM .chip"), function(c){ c.classList.toggle("on", c.dataset.fm===filtroM); });
+    renderMuseos(); return;
+  }
   if(el.dataset.ft){
     filtroT = el.dataset.ft;
     Array.prototype.forEach.call(document.querySelectorAll("#filtrosT .chip"), function(c){ c.classList.toggle("on", c.dataset.ft===filtroT); });
@@ -804,7 +1058,7 @@ document.addEventListener("change", function(ev){
 function mantenerScroll(){
   var y = window.scrollY;
   var abiertos = Array.prototype.map.call(document.querySelectorAll("details[open]"), function(d){ return d.closest(".card").id; });
-  if(seccion==="tapas") renderTapas(); else render();
+  if(seccion==="tapas") renderTapas(); else if(seccion==="museos") renderMuseos(); else render();
   abiertos.forEach(function(id){ var c=document.getElementById(id); if(c){ var d=c.querySelector("details"); if(d) d.open=true; } });
   window.scrollTo(0,y);
 }
@@ -814,11 +1068,13 @@ document.addEventListener("input", function(ev){
 });
 
 function aplicar(){
-  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas");
-  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas);
+  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas"), enMuseos = (h==="#museos");
+  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas || enMuseos);
   document.getElementById("rutas").classList.toggle("hidden", !enRutas);
   document.getElementById("tapas").classList.toggle("hidden", !enTapas);
-  seccion = enTapas ? "tapas" : (enRutas ? "rutas" : "inicio");
+  document.getElementById("museos").classList.toggle("hidden", !enMuseos);
+  seccion = enTapas ? "tapas" : (enMuseos ? "museos" : (enRutas ? "rutas" : "inicio"));
+  if(enMuseos){ borrando = null; renderMuseos(); }
   if(enTapas){ borrando = null; renderTapas(); }
   if(enRutas){
     vista = h.indexOf("#b-")===0 ? decodeURIComponent(h.slice(3)) : "indice";
@@ -834,6 +1090,10 @@ function ir(hash){
 }
 document.getElementById("abrirRutas").addEventListener("click", function(){ ir("#rutas"); });
 document.getElementById("abrirTapas").addEventListener("click", function(){ ir("#tapas"); });
+document.getElementById("abrirMuseos").addEventListener("click", function(){ ir("#museos"); });
+document.getElementById("volverMuseos").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
 document.getElementById("volverTapas").addEventListener("click", function(){
   if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
 });
