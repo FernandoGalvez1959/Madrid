@@ -112,6 +112,7 @@
   .nota-mapa{font-size:.8rem;color:var(--gris);text-align:center;margin:0 0 10px}
   .zona{background:rgba(255,255,255,.88);border:1px solid #888;border-radius:4px;font-weight:700;font-size:10px;padding:0 3px;box-shadow:none}
   .sin-etiquetas .zona{display:none}
+  .acciones.tres{grid-template-columns:1fr 1fr 1fr}
   .vacio{text-align:center;color:var(--gris);padding:24px}
 </style>
 </head>
@@ -127,6 +128,9 @@
     <div class="menu">
       <button class="tile" id="abrirRutas">
         <b>🍷 Rutas tabernas</b>
+      </button>
+      <button class="tile" id="abrirTapas">
+        <b>🥓 Tapas típicas</b>
       </button>
     </div>
   </main>
@@ -162,6 +166,26 @@
     </div>
   </main>
   <footer>Tiempos de paseo orientativos. Horarios, precios y cartas cambian: conviene llamar antes.</footer>
+</div>
+
+<div id="tapas" class="hidden">
+  <header class="top">
+    <div class="row">
+      <button class="back" id="volverTapas" aria-label="Volver">‹ Madrid</button>
+      <h1>Tapas típicas</h1>
+    </div>
+  </header>
+  <div class="azulejo"></div>
+  <main>
+    <div class="indice" id="indiceT"></div>
+    <div class="acciones tres" id="filtrosT">
+      <button class="chip on" data-ft="todas">Todas</button>
+      <button class="chip" data-ft="pendientes">Pendientes</button>
+      <button class="chip" data-ft="favoritas">⭐ Favoritas</button>
+    </div>
+    <div id="listaT"></div>
+  </main>
+  <footer>Horarios y cartas cambian: conviene llamar antes.</footer>
 </div>
 
 <script src="leaflet.js"></script>
@@ -389,6 +413,77 @@ var TABERNAS = [
 ];
 
 
+/* ---------- Tapas típicas ---------- */
+var TAPAS_GRUPOS = [
+  {id:"torreznos", nombre:"Torreznos"},
+  {id:"calamares", nombre:"Bocadillo de calamares"},
+  {id:"croquetas", nombre:"Croquetas"},
+  {id:"gallinejas", nombre:"Gallinejas y entresijos"},
+  {id:"oreja", nombre:"Minutejos (oreja con salsa brava)"}
+];
+var TAPAS = [
+ {id:"t-torreznos", grupo:"torreznos", nombre:"Los Torreznos", anio:"Desde 1956", tipo:"Bar de aperitivo",
+  dir:"Goya · Alonso Cano · López de Hoyos", mapq:"Los Torreznos Madrid",
+  tapa:"Torreznos al estilo de Ávila",
+  det:"Un referente histórico del aperitivo madrileño, especializado en torreznos.",
+  aviso:"Tiene tres locales: elige el que te quede más cerca."},
+ {id:"t-tienta", grupo:"torreznos", nombre:"Taberna La Tienta", anio:"Premiada en 2026", tipo:"Taberna",
+  dir:"", mapq:"Taberna La Tienta Madrid",
+  tapa:"Torreznos",
+  det:"Elegida Mejor Torrezno de la Comunidad de Madrid 2026 en el concurso «El Mejor Torrezno del Mundo».",
+  aviso:"No he podido comprobar su dirección: el botón de Maps la busca por el nombre. Llama antes de ir."},
+ {id:"t-mortero", grupo:"torreznos", nombre:"Casa Mortero", anio:"", tipo:"Restaurante castizo",
+  dir:"Calle de Zorrilla, 9",
+  tapa:"Torreznos de Soria con pimientos de Padrón",
+  det:"Es una opción más cuidada que un bar de barrio.",
+  tambien:["Croquetas"]},
+ {id:"t-ideal", grupo:"calamares", nombre:"Bar La Ideal", anio:"", tipo:"Bar junto a la Plaza Mayor",
+  dir:"Calle de Botoneras, 4", tapa:"Bocadillo de calamares",
+  det:"Uno de los bares de referencia del bocadillo de calamares junto a la Plaza Mayor."},
+ {id:"t-campana", grupo:"calamares", nombre:"La Campana", anio:"Bocatas desde 1997", tipo:"Cervecería",
+  dir:"Cerca de la Plaza Mayor", mapq:"La Campana bocadillo de calamares Plaza Mayor Madrid",
+  tapa:"Bocadillo de calamares",
+  det:"Cervecería de toda la vida muy cerca de la Plaza Mayor.",
+  curio:"Entre los expertos se dice que el suyo es el mejor bocadillo de calamares de la zona de la Plaza Mayor."},
+ {id:"t-cervplaza", grupo:"calamares", nombre:"Cervecería Plaza Mayor", anio:"", tipo:"Cervecería",
+  dir:"Plaza Mayor, 2", tapa:"Bocadillo de calamares",
+  det:"Además de los bocatas clásicos, pone una tapa con cada consumición."},
+ {id:"t-brillante", grupo:"calamares", nombre:"Bar El Brillante", anio:"", tipo:"Bar clásico",
+  dir:"Glorieta del Emperador Carlos V, 8", metro:"Estación del Arte (L1)",
+  tapa:"Bocadillo de calamares",
+  det:"Uno de los bares más clásicos y concurridos de Madrid.",
+  tambien:["Rabo de toro estofado (su especialidad)","Callos","Oreja guisada","Caracoles","Manitas de cordero"]},
+ {id:"t-melos", grupo:"croquetas", nombre:"Melo's", anio:"Unos 40 años de historia", tipo:"Bar de barrio",
+  dir:"Lavapiés", mapq:"Melo's bar Lavapiés Madrid",
+  tapa:"Croquetas",
+  det:"Bar de Lavapiés de toda la vida, con barra de acero. También sirve zapatillas: un sándwich de queso tetilla y lacón.",
+  aviso:"Cerró durante la pandemia y lo reabrieron tres jóvenes del barrio."},
+ {id:"t-julio", grupo:"croquetas", nombre:"Casa Julio", anio:"", tipo:"Bar de croquetas",
+  dir:"Calle de la Madera, 37", tapa:"Croquetas",
+  det:"Las croquetas son casi su única especialidad."},
+ {id:"t-enriqueta", grupo:"gallinejas", nombre:"Casa Enriqueta", anio:"Desde 1958", tipo:"Freiduría",
+  dir:"Calle del General Ricardos, 19", tel:"910 864 281",
+  tapa:"Gallinejas y entresijos",
+  det:"Las gallinejas son la tripa del cordero y los entresijos, el mesenterio. Se piden por separado o en ración mixta.",
+  curio:"Lo dirige Berta, nieta de la fundadora, Enriqueta."},
+ {id:"t-supera", grupo:"gallinejas", nombre:"Bar Supera", anio:"", tipo:"Bar",
+  dir:"Calle Pobladura del Valle, 4", tapa:"Gallinejas, entresijos o ración mixta",
+  det:"También en bocadillo de gallinejas y entresijos.",
+  tambien:["Callos","Mollejas","Oreja","Calamares","Zarajo"]},
+ {id:"t-nucita", grupo:"gallinejas", nombre:"Freiduría Nucita", anio:"", tipo:"Freiduría de Vallecas",
+  dir:"Avenida de Pablo Neruda, 81", tapa:"Gallinejas y entresijos",
+  det:"Una de las freidurías que resisten en Vallecas.",
+  tambien:["Bocadillo de calamares","Bravas"]},
+ {id:"t-guiso", grupo:"gallinejas", nombre:"El Guiso II", anio:"", tipo:"Bar",
+  dir:"Avenida de Betanzos, 3", tapa:"Entresijos y gallinejas",
+  det:"Bar especializado en entresijos y gallinejas."},
+ {id:"t-minutejos", grupo:"oreja", nombre:"La Casa de los Minutejos", anio:"", tipo:"Bar de Carabanchel",
+  dir:"Calle de Antonio de Leyva, 19", tapa:"Minutejos",
+  det:"Pequeño sándwich de oreja a la plancha con salsa brava. También sirve raciones, bocadillos y casquería.",
+  aviso:"Tiene Solete de la Guía Repsol. Es un buen plan antes o después de la Pradera de San Isidro."}
+];
+var filtroT = "todas", seccion = "inicio";
+
 /* ---------- Estado ---------- */
 var ESTADO = {};   // id -> {hecha, fav, nota, web}
 var PROPIAS = [];  // tabernas añadidas por la persona
@@ -405,7 +500,7 @@ var filtro = "todas", editando = null, borrando = null, vista = "indice";
 
 /* ---------- Utilidades ---------- */
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
-function dirMaps(t){ return t.nombre+", "+(t.dir||"")+", Madrid"; }
+function dirMaps(t){ if(t.mapq) return t.mapq; return t.nombre+", "+(t.dir||"")+", Madrid"; }
 function urlLugar(t){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(dirMaps(t)); }
 function urlWeb(t){
   var w = (t.web || est(t.id).web || "").trim();
@@ -526,6 +621,29 @@ function render(){
   document.getElementById("lista").innerHTML = html;
 }
 
+function renderTapas(){
+  var ix = "";
+  TAPAS_GRUPOS.forEach(function(g){
+    var n = TAPAS.filter(function(t){return t.grupo===g.id;}).length;
+    ix += '<button class="bbtn" data-salto="'+g.id+'"><b>'+esc(g.nombre)+'</b><span>'+n+(n===1?' sitio':' sitios')+'</span></button>';
+  });
+  document.getElementById("indiceT").innerHTML = ix;
+  var html = "", algo = false;
+  TAPAS_GRUPOS.forEach(function(g){
+    var piezas = "";
+    TAPAS.forEach(function(t, i){
+      if(t.grupo!==g.id) return;
+      var e = est(t.id);
+      if(filtroT==="pendientes" && e.hecha) return;
+      if(filtroT==="favoritas" && !e.fav) return;
+      piezas += tarjeta(t, i+1, false); algo = true;
+    });
+    if(piezas) html += '<div class="barrio" id="g-'+g.id+'"><span>'+esc(g.nombre)+'</span></div>'+piezas;
+  });
+  if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
+  document.getElementById("listaT").innerHTML = html;
+}
+
 /* ---------- Mapa ---------- */
 var ZONAS = {
   palacio:   [[40.4205,-3.7152],[40.4205,-3.7092],[40.4167,-3.7090],[40.4140,-3.7098],[40.4140,-3.7152]],
@@ -615,8 +733,14 @@ function guardarForm(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener("click", function(ev){
-  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],#btnAnadir,#f-guardar,#f-cancelar");
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],#btnAnadir,#f-guardar,#f-cancelar");
   if(!el) return;
+  if(el.dataset.salto){ var gg = document.getElementById("g-"+el.dataset.salto); if(gg) gg.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if(el.dataset.ft){
+    filtroT = el.dataset.ft;
+    Array.prototype.forEach.call(document.querySelectorAll("#filtrosT .chip"), function(c){ c.classList.toggle("on", c.dataset.ft===filtroT); });
+    renderTapas(); return;
+  }
   if(el.dataset.barrio){ ir("#b-"+encodeURIComponent(el.dataset.barrio)); return; }
   if(el.id==="btnAnadir"){ abrirForm(null); return; }
   if(el.id==="f-guardar"){ guardarForm(); return; }
@@ -650,7 +774,7 @@ document.addEventListener("change", function(ev){
 function mantenerScroll(){
   var y = window.scrollY;
   var abiertos = Array.prototype.map.call(document.querySelectorAll("details[open]"), function(d){ return d.closest(".card").id; });
-  render();
+  if(seccion==="tapas") renderTapas(); else render();
   abiertos.forEach(function(id){ var c=document.getElementById(id); if(c){ var d=c.querySelector("details"); if(d) d.open=true; } });
   window.scrollTo(0,y);
 }
@@ -660,9 +784,12 @@ document.addEventListener("input", function(ev){
 });
 
 function aplicar(){
-  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0);
-  document.getElementById("inicio").classList.toggle("hidden", enRutas);
+  var h = location.hash, enRutas = (h==="#rutas" || h.indexOf("#b-")===0), enTapas = (h==="#tapas");
+  document.getElementById("inicio").classList.toggle("hidden", enRutas || enTapas);
   document.getElementById("rutas").classList.toggle("hidden", !enRutas);
+  document.getElementById("tapas").classList.toggle("hidden", !enTapas);
+  seccion = enTapas ? "tapas" : (enRutas ? "rutas" : "inicio");
+  if(enTapas){ borrando = null; renderTapas(); }
   if(enRutas){
     vista = h.indexOf("#b-")===0 ? decodeURIComponent(h.slice(3)) : "indice";
     if(vista!=="indice" && vista!=="todos" && !barriosTodos().some(function(b){return b.id===vista;})) vista = "indice";
@@ -676,6 +803,10 @@ function ir(hash){
   aplicar();
 }
 document.getElementById("abrirRutas").addEventListener("click", function(){ ir("#rutas"); });
+document.getElementById("abrirTapas").addEventListener("click", function(){ ir("#tapas"); });
+document.getElementById("volverTapas").addEventListener("click", function(){
+  if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",location.pathname||"./"); }catch(e){} aplicar(); }
+});
 document.getElementById("volver").addEventListener("click", function(){
   var destino = vista==="indice" ? (location.pathname||"./") : "#rutas";
   if(history.state && history.state.n){ history.back(); } else { try{ history.replaceState({},"",destino); }catch(e){} aplicar(); }
