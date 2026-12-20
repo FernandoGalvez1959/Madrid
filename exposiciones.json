@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-19",
+ "fecha": "2026-12-20",
  "expos": {
   "m-prado": [
    {
@@ -194,10 +194,16 @@
   ],
   "m-canal": [
    {
+    "t": "El infierno de Dante. Doré y Rauschenberg",
+    "d": "2026-10-07",
+    "h": "2027-01-05",
+    "n": "Sala Mateo Inurria 2 · 111 obras (76 xilografías de Doré y 35 litografías de Rauschenberg) · entrada gratuita"
+   },
+   {
     "t": "Aqua Mater, de Sebastião Salgado",
     "d": "2026-10-28",
     "h": "2027-01-31",
-    "n": "Sala Castellana 214; cierra los martes",
+    "n": "Sala Castellana 214 · cierra los martes",
     "f": 1
    }
   ],
@@ -212,8 +218,14 @@
   ],
   "m-telefonica": [
    {
+    "t": "Carne y arena, de Alejandro G. Iñárritu",
+    "d": "2026-12-12",
+    "h": "2027-02-14",
+    "n": "Experiencia de realidad virtual de unos 15 minutos · requiere reserva previa en la web"
+   },
+   {
     "t": "Exponencial. De analógicos a digitales",
-    "n": "Muestra permanente, planta 2.ª"
+    "n": "Muestra permanente"
    }
   ],
   "m-arjoven": [
@@ -226,7 +238,18 @@
   "m-encendida": [
    {
     "t": "Continentes como semillas",
+    "h": "2027-01-10",
+    "n": "La Chola Poblete, Niño de Elche y Pedro G. Romero"
+   },
+   {
+    "t": "Bendiciones desde abajo. Dima Srouji",
+    "d": "2026-11-05",
     "h": "2027-01-10"
+   },
+   {
+    "t": "Museo de Memorias Inconstantes",
+    "h": "2027-01-24",
+    "f": 1
    }
   ],
   "m-bancoespana": [
@@ -240,6 +263,22 @@
    {
     "t": "Exposición del artista franco-alemán (trilogía fílmica 2018-2025)",
     "h": "2027-01-10"
+   }
+  ],
+  "m-circulo": [
+   {
+    "t": "Gran retrospectiva de fotoperiodismo",
+    "d": "2026-10-02",
+    "h": "2027-01-25",
+    "n": "Consulta el nombre del fotógrafo en la web del Círculo",
+    "f": 1
+   }
+  ],
+  "m-man": [
+   {
+    "t": "Volver a la infancia. Prehistoria y Antigüedad",
+    "h": "2027-01-17",
+    "n": "Vitrina Cero, planta 0"
    }
   ]
  }
