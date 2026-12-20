@@ -1,0 +1,246 @@
+{
+ "fecha": "2026-12-19",
+ "expos": {
+  "m-prado": [
+   {
+    "t": "Ricardo de Madrazo (1852-1917): dibujos y acuarelas",
+    "d": "2026-10-13",
+    "h": "2027-01-17",
+    "n": "Sala 60, edificio Villanueva"
+   },
+   {
+    "t": "Hans Baldung Grien",
+    "d": "2026-11-24",
+    "h": "2027-03-07"
+   },
+   {
+    "t": "Mariana de Austria",
+    "d": "2026-12-01",
+    "h": "2027-03-28",
+    "n": "Salas A-B del edificio Jerónimos"
+   }
+  ],
+  "m-reina": [
+   {
+    "t": "La Menesunda según Marta Minujín",
+    "d": "2026-11-18",
+    "h": "2027-03-08",
+    "n": "Edificio Nouvel"
+   },
+   {
+    "t": "Fernando Sánchez Castillo. La perla peregrina",
+    "d": "2026-06-24",
+    "h": "2027-03-08",
+    "n": "Palacio de Velázquez (Retiro), reabierto tras la restauración"
+   }
+  ],
+  "m-thyssen": [
+   {
+    "t": "Kenny Scharf",
+    "d": "2026-09-29",
+    "h": "2027-01-17"
+   },
+   {
+    "t": "Seba Calfuqueo. Cautín",
+    "d": "2026-10-06",
+    "h": "2027-01-17"
+   },
+   {
+    "t": "Mauritshuis ♥ Thyssen-Bornemisza. Obras maestras de La Haya",
+    "d": "2026-10-09",
+    "h": "2027-01-10"
+   },
+   {
+    "t": "El universo freudiano de Dalí",
+    "d": "2026-10-20",
+    "h": "2027-01-24"
+   },
+   {
+    "t": "Josèfa Ntjam. Espíritus inquietos",
+    "d": "2027-03-02",
+    "h": "2027-05-30"
+   }
+  ],
+  "m-caixa": [
+   {
+    "t": "Somos naturaleza (experiencia inmersiva)",
+    "d": "2026-06-03",
+    "h": "2027-03-07"
+   },
+   {
+    "t": "Interior Berlanga. Cine, vida y humor",
+    "d": "2026-11-25",
+    "h": "2027-05-23"
+   }
+  ],
+  "m-mapfre": [
+   {
+    "t": "Minor White",
+    "d": "2026-09-24",
+    "h": "2027-01-10",
+    "n": "Primera retrospectiva en Europa del fotógrafo estadounidense",
+    "f": 1
+   },
+   {
+    "t": "Prerrafaelismo. Itinerarios femeninos (1850-1914)",
+    "d": "2026-09-24",
+    "h": "2027-01-10",
+    "n": "Más de cuarenta creadoras; incluye fotografía"
+   },
+   {
+    "t": "Sargent y su visión de España",
+    "d": "2027-02-11",
+    "h": "2027-05-09"
+   }
+  ],
+  "m-ico": [
+   {
+    "t": "Anupama Kundoo. Construyendo conocimiento",
+    "d": "2026-10-29",
+    "h": "2027-01-24",
+    "n": "Arquitectura; entrada gratuita"
+   }
+  ],
+  "m-alcala31": [
+   {
+    "t": "Miki Leal. La corriente del confort. De lo cotidiano a lo heroico",
+    "d": "2026-11-20",
+    "h": "2027-01-10"
+   }
+  ],
+  "m-sorolla": [
+   {
+    "t": "Tras la casa del artista. Arquitecturas del Museo Sorolla (1905-2026)",
+    "d": "2026-10-15",
+    "h": "2027-01-31",
+    "n": "Con motivo de la reapertura; consulta el día exacto de cierre"
+   }
+  ],
+  "m-cerralbo": [
+   {
+    "t": "Una familia. Un palacio. Un museo",
+    "d": "2026-10-01",
+    "h": "2027-04-30",
+    "n": "De octubre a abril"
+   }
+  ],
+  "m-historia": [
+   {
+    "t": "Certamen anual de fotografía (6.ª edición)",
+    "d": "2026-10-21",
+    "h": "2027-02-28",
+    "n": "Imágenes seleccionadas del certamen",
+    "f": 1
+   }
+  ],
+  "m-traje": [
+   {
+    "t": "Diálogo entre moda española y calzado contemporáneo",
+    "d": "2026-10-29",
+    "h": "2027-01-31",
+    "n": "Intervención en la exposición permanente (Madrid Design Festival)"
+   }
+  ],
+  "m-centrocentro": [
+   {
+    "t": "Cruz Novillo",
+    "d": "2026-10-08",
+    "h": "2027-01-24"
+   },
+   {
+    "t": "Juana González. Indómita pintura",
+    "d": "2026-10-22",
+    "h": "2027-04-18"
+   },
+   {
+    "t": "El instante es semilla viva",
+    "d": "2026-10-28",
+    "h": "2027-04-18"
+   },
+   {
+    "t": "Laura Lio. Sobre/Salto",
+    "d": "2026-11-12",
+    "h": "2027-03-28"
+   }
+  ],
+  "m-matadero": [
+   {
+    "t": "Carlos Aires. Bailad, bailad, malditos",
+    "d": "2026-09-11",
+    "h": "2027-01-24",
+    "n": "Nave 0; acceso libre"
+   },
+   {
+    "t": "Medialab: cuatro instalaciones en la Nave Una",
+    "d": "2026-10-01",
+    "h": "2026-12-31",
+    "n": "Octubre a diciembre de 2026"
+   }
+  ],
+  "m-condeduque": [
+   {
+    "t": "Madrid a través de la colección de fotografía del MAC",
+    "h": "2027-02-21",
+    "n": "Museo de Arte Contemporáneo",
+    "f": 1
+   }
+  ],
+  "m-juanmarch": [
+   {
+    "t": "La transición estética. España, 1960-2020",
+    "d": "2026-10-16",
+    "h": "2027-01-10"
+   }
+  ],
+  "m-canal": [
+   {
+    "t": "Aqua Mater, de Sebastião Salgado",
+    "d": "2026-10-28",
+    "h": "2027-01-31",
+    "n": "Sala Castellana 214; cierra los martes",
+    "f": 1
+   }
+  ],
+  "m-salacanal": [
+   {
+    "t": "Chema Madoz. Manual de un distraído",
+    "d": "2026-12-22",
+    "h": "2027-02-21",
+    "n": "Entrada gratuita",
+    "f": 1
+   }
+  ],
+  "m-telefonica": [
+   {
+    "t": "Exponencial. De analógicos a digitales",
+    "n": "Muestra permanente, planta 2.ª"
+   }
+  ],
+  "m-arjoven": [
+   {
+    "t": "Instante, tan claro. Ecos del 27 en el arte último",
+    "d": "2026-11-26",
+    "h": "2027-03-07"
+   }
+  ],
+  "m-encendida": [
+   {
+    "t": "Continentes como semillas",
+    "h": "2027-01-10"
+   }
+  ],
+  "m-bancoespana": [
+   {
+    "t": "Arte textil entre arte, arquitectura e industria",
+    "h": "2027-03-28",
+    "n": "Prorrogada"
+   }
+  ],
+  "m-ca2m": [
+   {
+    "t": "Exposición del artista franco-alemán (trilogía fílmica 2018-2025)",
+    "h": "2027-01-10"
+   }
+  ]
+ }
+}

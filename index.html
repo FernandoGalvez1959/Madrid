@@ -134,6 +134,14 @@
   #inicio .asa{width:46px;font-size:1.3rem}
   #modalX{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.5);z-index:50;overflow:auto;padding:12px}
   #modalX .form{background:#fff;border-radius:14px;padding:14px;max-width:480px;margin:16px auto}
+  .expos{background:#eef2fb;border-left:5px solid var(--vino);border-radius:10px;padding:9px 11px;margin:8px 0;font-size:.95rem}
+  .expos .et{font-weight:700;color:var(--vino);font-size:.85rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+  .expos .ex{padding:5px 0;border-top:1px solid #d5ddf0}
+  .expos .ex:first-of-type{border-top:0}
+  .expos .ex b{display:block}
+  .expos .ex span{color:var(--gris);font-size:.88rem}
+  .expos .ex small{display:block;color:var(--gris)}
+  .estadoExpo{font-size:.85rem;color:var(--gris);margin:4px 2px 8px}
   .barraX{margin:10px 0}
   .barraX .btn{width:100%}
   .barraX.una{grid-template-columns:1fr}
@@ -665,7 +673,11 @@ var MUSEOS_GRUPOS = [
   {id:"lavapies", nombre:"Lavapiés y Delicias"},
   {id:"justicia", nombre:"Chueca y Justicia"},
   {id:"chamberi", nombre:"Chamberí"},
-  {id:"moncloa", nombre:"Moncloa y Conde Duque"}
+  {id:"moncloa", nombre:"Moncloa y Conde Duque"},
+  {id:"fundaciones", nombre:"Fundaciones y casas culturales"},
+  {id:"municipal", nombre:"Centros de arte y salas públicas"},
+  {id:"foto", nombre:"Fotografía"},
+  {id:"carabanchel", nombre:"Carabanchel (distrito de arte)"}
 ];
 var MUSEOS = [
  {id:"m-reina", grupo:"paseo", nombre:"Museo Reina Sofía", tipo:"Arte moderno y contemporáneo", etq:"Qué ver",
@@ -850,8 +862,38 @@ var MUSEOS = [
   dir:"Calle de Amaniel, 29-31", metro:"Noviciado · San Bernardo · Plaza de España · Ventura Rodríguez", tel:"915 222 823",
   horario:"Martes a sábado 11:00–14:00 y 16:00–20:00. Cierra lunes, domingos y festivos.",
   gratis:"Entrada gratuita.",
-  web:"https://museo.abc.es"}
+  web:"https://museo.abc.es"},
+ {"id": "m-canal", "grupo": "fundaciones", "nombre": "Fundación Canal", "tipo": "Salas de exposiciones", "etq": "Qué ver", "tapa": "Sala Castellana 214: antiguo depósito de agua con 144 arcos de ladrillo", "det": "La Sala Castellana 214 ocupa un antiguo depósito subterráneo de agua potable de 2.500 m²; la Sala Mateo Inurria 2 acoge otras muestras.", "dir": "Calle de Mateo Inurria, 2 · Paseo de la Castellana, 214", "web": "https://www.fundacioncanal.com"},
+ {"id": "m-juanmarch", "grupo": "fundaciones", "nombre": "Fundación Juan March", "tipo": "Museo y fundación de arte", "etq": "Qué ver", "tapa": "Exposiciones de arte moderno y contemporáneo", "det": "Una de las fundaciones de referencia en Madrid; también organiza conciertos y conferencias.", "dir": "Calle de Castelló, 77", "metro": "Núñez de Balboa", "web": "https://www.march.es"},
+ {"id": "m-telefonica", "grupo": "fundaciones", "nombre": "Espacio Fundación Telefónica", "tipo": "Arte y nuevas tecnologías", "etq": "Qué ver", "tapa": "Exposiciones sobre arte y tecnología y la muestra permanente «Exponencial»", "det": "Ocupa cuatro plantas del que fue el primer rascacielos de Europa, construido entre 1924 y 1929.", "dir": "Calle Gran Vía, 28", "metro": "Callao · Gran Vía", "horario": "Martes a viernes 10–20 h; sábados, domingos y festivos 11–20 h; cierra los lunes", "web": "https://www.fundaciontelefonica.com"},
+ {"id": "m-casaamerica", "grupo": "fundaciones", "nombre": "Casa de América", "tipo": "Centro cultural", "etq": "Qué ver", "tapa": "Exposiciones sobre América Latina", "det": "Centro cultural dedicado a las relaciones con América Latina, en el Palacio de Linares.", "dir": "Plaza de Cibeles, s/n", "metro": "Banco de España", "web": "https://www.casamerica.es"},
+ {"id": "m-casamexico", "grupo": "fundaciones", "nombre": "Casa de México", "tipo": "Centro cultural", "etq": "Qué ver", "tapa": "Exposiciones de arte y cultura de México", "det": "Sala de exposiciones y actividades culturales mexicanas.", "dir": "Calle de Alberto Aguilera, 20", "mapq": "Casa de México Alberto Aguilera 20 Madrid"},
+ {"id": "m-moneda", "grupo": "fundaciones", "nombre": "Museo Casa de la Moneda", "tipo": "Museo y salas de exposiciones", "etq": "Qué ver", "tapa": "Exposiciones temporales de arte contemporáneo", "det": "Museo de la Fábrica Nacional de Moneda y Timbre, con salas de exposiciones temporales.", "dir": "Calle del Doctor Esquerdo, 36"},
+ {"id": "m-bancoespana", "grupo": "fundaciones", "nombre": "Sala de Exposiciones del Banco de España", "tipo": "Sala de exposiciones", "etq": "Qué ver", "tapa": "Muestras temporales de arte y economía", "det": "Sala del Banco de España en la calle de Alcalá.", "dir": "Calle de Alcalá, 48", "metro": "Banco de España"},
+ {"id": "m-centrocentro", "grupo": "municipal", "nombre": "CentroCentro", "tipo": "Centro cultural en el Palacio de Cibeles", "etq": "Qué ver", "tapa": "Exposiciones de arte contemporáneo y el mirador de la planta 8", "det": "Programación multidisciplinar en el Palacio de Cibeles: pintura, escultura, dibujo, fotografía, diseño gráfico y más.", "dir": "Plaza de Cibeles, 1", "metro": "Banco de España", "horario": "Martes a domingo 10–20 h", "gratis": "Entrada gratuita a las exposiciones", "web": "https://www.centrocentro.org"},
+ {"id": "m-matadero", "grupo": "municipal", "nombre": "Matadero Madrid", "tipo": "Centro de creación contemporánea", "etq": "Qué ver", "tapa": "Nave 0 (exposiciones), Cineteca, Medialab y Centro Danza", "det": "Antiguo matadero y mercado de ganados convertido en uno de los grandes centros culturales de la ciudad.", "dir": "Paseo de la Chopera, 14", "metro": "Legazpi", "horario": "Nave 0: martes a jueves 17–21 h; viernes, sábados, domingos y festivos 12–21 h", "gratis": "Acceso libre a Nave 0", "web": "https://www.mataderomadrid.org"},
+ {"id": "m-condeduque", "grupo": "municipal", "nombre": "Conde Duque · Museo de Arte Contemporáneo y salas", "tipo": "Museo y salas de exposiciones", "etq": "Qué ver", "tapa": "Museo de Arte Contemporáneo y Salas de Exposiciones Conde Duque", "det": "Antiguo cuartel barroco convertido en centro cultural.", "dir": "Calle del Conde Duque, 9-11", "metro": "Plaza de España · Ventura Rodríguez", "horario": "Martes a domingo 10–20 h", "gratis": "Entrada gratuita en las salas"},
+ {"id": "m-arjoven", "grupo": "municipal", "nombre": "Sala de Arte Joven", "tipo": "Sala de la Comunidad de Madrid", "etq": "Qué ver", "tapa": "Arte de jóvenes creadores", "det": "Programa exposiciones de creadores jóvenes de la región.", "dir": "Avenida de América, 13", "metro": "Avenida de América", "horario": "Cerrada los lunes y el 24, 25 y 31 de diciembre, 1 y 6 de enero", "gratis": "Entrada libre y gratuita"},
+ {"id": "m-ca2m", "grupo": "municipal", "nombre": "CA2M Centro de Arte Dos de Mayo (Móstoles)", "tipo": "Centro de arte contemporáneo", "etq": "Qué ver", "tapa": "Exposiciones de arte contemporáneo", "det": "Centro de la Comunidad de Madrid, en Móstoles, fuera de la capital.", "dir": "Avenida de la Constitución, 23, Móstoles", "mapq": "CA2M Centro de Arte Dos de Mayo Móstoles"},
+ {"id": "m-veta", "grupo": "carabanchel", "nombre": "VETA by Fer Francés", "tipo": "Galería de pintura", "etq": "Qué ver", "tapa": "Exposiciones de gran formato en una nave industrial", "det": "Espacio de unos 1.200 m² dedicado a la pintura.", "dir": "Calle de Antoñita Jiménez, 37-43", "metro": "Oporto", "horario": "Jueves a sábado 11–20 h; cerrada lunes, domingos y festivos", "gratis": "Entrada gratuita"},
+ {"id": "m-amrani", "grupo": "carabanchel", "nombre": "Galería Sabrina Amrani (Carabanchel)", "tipo": "Galería de arte contemporáneo", "etq": "Qué ver", "tapa": "Exposiciones de gran formato y artistas del Sur Global", "det": "Segunda sede de la galería, abierta en 2019.", "dir": "Calle de Sallaberry, 52", "metro": "Oporto"},
+ {"id": "m-belmonte", "grupo": "carabanchel", "nombre": "Belmonte Galería", "tipo": "Galería de arte contemporáneo", "etq": "Qué ver", "tapa": "Artistas jóvenes en un antiguo abrevadero", "det": "Se trasladó a Carabanchel en 2022.", "dir": "Calle de Belmonte de Tajo, 61", "metro": "Oporto", "web": "https://www.galeriabelmonte.com"},
+ {"id": "m-nueva", "grupo": "carabanchel", "nombre": "Galería Nueva", "tipo": "Galería colectiva", "etq": "Qué ver", "tapa": "Exposen galerías que no tienen local propio en Madrid", "det": "Espacio compartido en Carabanchel.", "dir": "Calle de Alejandro Sánchez, 94"},
+ {"id": "m-casabanchel", "grupo": "carabanchel", "nombre": "Casabanchel", "tipo": "Centro de creación y residencias", "etq": "Qué ver", "tapa": "Exposiciones pop-up, charlas y residencias artísticas", "det": "Antiguo edificio industrial de tres plantas y 200 m².", "dir": "Calle de Santiago Estévez, 26"},
+ {"id": "m-benveniste", "grupo": "carabanchel", "nombre": "Benveniste Contemporary", "tipo": "Galería de arte contemporáneo", "etq": "Qué ver", "tapa": "Galería en el barrio de San Isidro", "det": "Una de las galerías destacadas de Carabanchel.", "mapq": "Benveniste Contemporary Madrid Carabanchel"},
+ {"id": "m-circulocara", "grupo": "carabanchel", "nombre": "Círculo Carabanchel", "tipo": "Circuito de galerías y espacios", "etq": "Qué ver", "tapa": "Ruta por 15 galerías y espacios, ideal los sábados", "det": "Circuito nacido en 2023; la mayoría de espacios están entre los metros Oporto, Urgel y Opañel.", "web": "https://circulocarabanchel.com", "mapq": "Círculo Carabanchel galerías Madrid"},
+ {"id": "m-iso", "grupo": "carabanchel", "nombre": "Polígono ISO y Distrito 11", "tipo": "Estudios y talleres de artistas", "etq": "Qué ver", "tapa": "Más de 130 artistas en unos 40 estudios", "det": "El antiguo polígono industrial se ha convertido en polo de atracción de artistas jóvenes.", "web": "https://www.esmadrid.com/carabanchel-barrio-mucho-arte", "mapq": "Polígono industrial ISO Carabanchel Madrid"},
+ {"id": "m-memoria", "grupo": "carabanchel", "nombre": "Galería Memoria", "tipo": "Galería (Carabanchel y centro)", "etq": "Qué ver", "tapa": "Arte contemporáneo, con exposiciones colectivas", "det": "Galería con sede en Carabanchel y en el centro.", "mapq": "Galería Memoria Madrid"},
+ {"id": "m-rsf", "grupo": "foto", "nombre": "Real Sociedad Fotográfica de Madrid", "tipo": "Sociedad y sala de fotografía", "etq": "Qué ver", "tapa": "Exposiciones fotográficas", "det": "Sociedad fotográfica histórica con sala de exposiciones.", "dir": "Calle del Príncipe, 14", "metro": "Sevilla · Sol"},
+ {"id": "m-salacanal", "grupo": "foto", "nombre": "Sala Canal de Isabel II", "tipo": "Sala de la Comunidad de Madrid", "etq": "Qué ver", "tapa": "Exposiciones de fotografía y arte contemporáneo", "det": "Sala de la Comunidad de Madrid con frecuentes exposiciones fotográficas y la actividad Deriva Fotográfica.", "dir": "Calle de Santa Engracia, 125", "horario": "Martes a sábado 11–20:30 h; domingos 11–14 h; cerrada los lunes (confírmalo)", "gratis": "Entrada gratuita"},
+ {"id": "m-fabrica", "grupo": "foto", "nombre": "La Fábrica", "tipo": "Editorial y galería de fotografía", "etq": "Qué ver", "tapa": "Libros y exposiciones de fotografía", "det": "Editora y galería de fotografía; organizó con la Fundación Canal la exposición de Salgado.", "dir": "Calle de la Alameda, 9", "web": "https://www.lafabrica.com"},
+ {"id": "m-blancaberlin", "grupo": "foto", "nombre": "Galería Blanca Berlín", "tipo": "Galería de fotografía", "etq": "Qué ver", "tapa": "Fotografía de autor, con maestros como Manuel Álvarez Bravo", "det": "Galería especializada en fotografía.", "mapq": "Galería Blanca Berlín Madrid"},
+ {"id": "m-phe", "grupo": "foto", "nombre": "PHotoESPAÑA (festival)", "tipo": "Festival internacional de fotografía", "etq": "Qué ver", "tapa": "Exposiciones por toda la ciudad cada verano", "det": "Festival Internacional de Fotografía y Artes Visuales: reparte sus muestras en museos, fundaciones y salas de Madrid; la edición de 2026 llegó hasta el 13 de septiembre.", "web": "https://phe.es", "mapq": "PHotoESPAÑA Madrid"}
 ];
+
+/* ---------- Exposiciones actuales ---------- */
+var K_EXPO = "madrid_expos_v1";
+var EXPO_DOC = {"fecha": "2026-12-19", "expos": {"m-prado": [{"t": "Ricardo de Madrazo (1852-1917): dibujos y acuarelas", "d": "2026-10-13", "h": "2027-01-17", "n": "Sala 60, edificio Villanueva"}, {"t": "Hans Baldung Grien", "d": "2026-11-24", "h": "2027-03-07"}, {"t": "Mariana de Austria", "d": "2026-12-01", "h": "2027-03-28", "n": "Salas A-B del edificio Jerónimos"}], "m-reina": [{"t": "La Menesunda según Marta Minujín", "d": "2026-11-18", "h": "2027-03-08", "n": "Edificio Nouvel"}, {"t": "Fernando Sánchez Castillo. La perla peregrina", "d": "2026-06-24", "h": "2027-03-08", "n": "Palacio de Velázquez (Retiro), reabierto tras la restauración"}], "m-thyssen": [{"t": "Kenny Scharf", "d": "2026-09-29", "h": "2027-01-17"}, {"t": "Seba Calfuqueo. Cautín", "d": "2026-10-06", "h": "2027-01-17"}, {"t": "Mauritshuis ♥ Thyssen-Bornemisza. Obras maestras de La Haya", "d": "2026-10-09", "h": "2027-01-10"}, {"t": "El universo freudiano de Dalí", "d": "2026-10-20", "h": "2027-01-24"}, {"t": "Josèfa Ntjam. Espíritus inquietos", "d": "2027-03-02", "h": "2027-05-30"}], "m-caixa": [{"t": "Somos naturaleza (experiencia inmersiva)", "d": "2026-06-03", "h": "2027-03-07"}, {"t": "Interior Berlanga. Cine, vida y humor", "d": "2026-11-25", "h": "2027-05-23"}], "m-mapfre": [{"t": "Minor White", "d": "2026-09-24", "h": "2027-01-10", "n": "Primera retrospectiva en Europa del fotógrafo estadounidense", "f": 1}, {"t": "Prerrafaelismo. Itinerarios femeninos (1850-1914)", "d": "2026-09-24", "h": "2027-01-10", "n": "Más de cuarenta creadoras; incluye fotografía"}, {"t": "Sargent y su visión de España", "d": "2027-02-11", "h": "2027-05-09"}], "m-ico": [{"t": "Anupama Kundoo. Construyendo conocimiento", "d": "2026-10-29", "h": "2027-01-24", "n": "Arquitectura; entrada gratuita"}], "m-alcala31": [{"t": "Miki Leal. La corriente del confort. De lo cotidiano a lo heroico", "d": "2026-11-20", "h": "2027-01-10"}], "m-sorolla": [{"t": "Tras la casa del artista. Arquitecturas del Museo Sorolla (1905-2026)", "d": "2026-10-15", "h": "2027-01-31", "n": "Con motivo de la reapertura; consulta el día exacto de cierre"}], "m-cerralbo": [{"t": "Una familia. Un palacio. Un museo", "d": "2026-10-01", "h": "2027-04-30", "n": "De octubre a abril"}], "m-historia": [{"t": "Certamen anual de fotografía (6.ª edición)", "d": "2026-10-21", "h": "2027-02-28", "n": "Imágenes seleccionadas del certamen", "f": 1}], "m-traje": [{"t": "Diálogo entre moda española y calzado contemporáneo", "d": "2026-10-29", "h": "2027-01-31", "n": "Intervención en la exposición permanente (Madrid Design Festival)"}], "m-centrocentro": [{"t": "Cruz Novillo", "d": "2026-10-08", "h": "2027-01-24"}, {"t": "Juana González. Indómita pintura", "d": "2026-10-22", "h": "2027-04-18"}, {"t": "El instante es semilla viva", "d": "2026-10-28", "h": "2027-04-18"}, {"t": "Laura Lio. Sobre/Salto", "d": "2026-11-12", "h": "2027-03-28"}], "m-matadero": [{"t": "Carlos Aires. Bailad, bailad, malditos", "d": "2026-09-11", "h": "2027-01-24", "n": "Nave 0; acceso libre"}, {"t": "Medialab: cuatro instalaciones en la Nave Una", "d": "2026-10-01", "h": "2026-12-31", "n": "Octubre a diciembre de 2026"}], "m-condeduque": [{"t": "Madrid a través de la colección de fotografía del MAC", "h": "2027-02-21", "n": "Museo de Arte Contemporáneo", "f": 1}], "m-juanmarch": [{"t": "La transición estética. España, 1960-2020", "d": "2026-10-16", "h": "2027-01-10"}], "m-canal": [{"t": "Aqua Mater, de Sebastião Salgado", "d": "2026-10-28", "h": "2027-01-31", "n": "Sala Castellana 214; cierra los martes", "f": 1}], "m-salacanal": [{"t": "Chema Madoz. Manual de un distraído", "d": "2026-12-22", "h": "2027-02-21", "n": "Entrada gratuita", "f": 1}], "m-telefonica": [{"t": "Exponencial. De analógicos a digitales", "n": "Muestra permanente, planta 2.ª"}], "m-arjoven": [{"t": "Instante, tan claro. Ecos del 27 en el arte último", "d": "2026-11-26", "h": "2027-03-07"}], "m-encendida": [{"t": "Continentes como semillas", "h": "2027-01-10"}], "m-bancoespana": [{"t": "Arte textil entre arte, arquitectura e industria", "h": "2027-03-28", "n": "Prorrogada"}], "m-ca2m": [{"t": "Exposición del artista franco-alemán (trilogía fílmica 2018-2025)", "h": "2027-01-10"}]}};
 var filtroM = "todas", grupoM = "todos";
 
 /* ---------- Rutas andando ---------- */
@@ -1344,6 +1386,7 @@ function cargar(){
   try{ var s = localStorage.getItem(K_EST); if(s) ESTADO = JSON.parse(s)||{}; }catch(e){ ESTADO = {}; }
   try{ var p = localStorage.getItem(K_PRO); if(p) PROPIAS = JSON.parse(p)||[]; }catch(e){ PROPIAS = []; }
   try{ var o = localStorage.getItem(K_OCU); if(o) OCULTOS = JSON.parse(o)||{}; }catch(e){ OCULTOS = {}; }
+  try{ var ge = localStorage.getItem(K_EXPO); if(ge){ var gd = JSON.parse(ge); if(gd && gd.expos && (!EXPO_DOC.fecha || gd.fecha >= EXPO_DOC.fecha)) EXPO_DOC = gd; } }catch(e){}
   try{ var x = localStorage.getItem(K_EXT); if(x) EXTRAS = JSON.parse(x)||[]; }catch(e){ EXTRAS = []; }
 }
 function guardarX(){ try{ localStorage.setItem(K_OCU, JSON.stringify(OCULTOS)); localStorage.setItem(K_EXT, JSON.stringify(EXTRAS)); }catch(e){} }
@@ -1394,6 +1437,7 @@ function tarjeta(t, n, propia){
   if(sub) h += '<div class="sub">'+esc(sub)+'</div>';
   h += '</div><button class="fav'+(e.fav?' on':'')+'" data-fav="'+t.id+'" aria-label="Favorita">'+(e.fav?'★':'☆')+'</button></div>';
   if(t.tapa) h += '<div class="tapa"><div class="et">'+esc(t.etq||"Qué pedir")+'</div><div class="nom">'+esc(t.tapa)+'</div>'+(t.det?'<div class="det">'+esc(t.det)+'</div>':'')+'</div>';
+  if(seccion==="museos" && !t.x && !pp) h += expoHtml(t);
   h += '<div class="datos">'+(t.dir?'<div>📍 '+esc(t.dir)+'</div>':'')+(t.metro?'<div>🚇 '+esc(t.metro)+'</div>':'')+(t.horario?'<div>⏰ '+esc(t.horario)+'</div>':'')+(t.precio?'<div>💶 '+esc(t.precio)+'</div>':'')+(t.gratis?'<div>🆓 '+esc(t.gratis)+'</div>':'')+'</div>';
   if(e.nota) h += '<div class="aviso" style="background:#fff8e1;border-left-color:var(--mostaza)"><b>Mi nota:</b> '+esc(e.nota).replace(/\n/g,"<br>")+'</div>';
   if(t.aviso) h += '<div class="aviso">'+esc(t.aviso)+'</div>';
@@ -1419,6 +1463,50 @@ function tarjeta(t, n, propia){
   if(t.tel) h += '<a class="btn peq sec" href="tel:'+t.tel.replace(/\s/g,"")+'">📞 Llamar</a>';
   h += '</div></div>';
   return h;
+}
+
+
+var MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function hoyISO(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function fechaCorta(iso){ var p=iso.split("-"); return parseInt(p[2],10)+" "+MESES[parseInt(p[1],10)-1]+" "+p[0]; }
+function expoHtml(t){
+  var hoy = hoyISO(), L = (EXPO_DOC.expos||{})[t.id] || [], act = [], prox = [];
+  L.forEach(function(x){
+    if(x.h && x.h < hoy) return;
+    if(x.d && x.d > hoy) prox.push(x); else act.push(x);
+  });
+  var h = '<div class="expos"><div class="et">Exposiciones actuales</div>';
+  if(!act.length) h += '<div class="ex"><span>No hay ninguna registrada ahora mismo en esta app. Mira su programación oficial.</span></div>';
+  act.forEach(function(x){
+    h += '<div class="ex"><b>'+(x.f?'📷 ':'')+esc(x.t)+'</b><span>'+(x.h?'Hasta el '+fechaCorta(x.h):'Permanente')+'</span>'+(x.n?'<small>'+esc(x.n)+'</small>':'')+'</div>';
+  });
+  prox.forEach(function(x){
+    h += '<div class="ex"><b>Próximamente: '+(x.f?'📷 ':'')+esc(x.t)+'</b><span>Del '+fechaCorta(x.d)+(x.h?' al '+fechaCorta(x.h):'')+'</span>'+(x.n?'<small>'+esc(x.n)+'</small>':'')+'</div>';
+  });
+  var w = (t.web||"").trim(); if(w && !/^https?:\/\//i.test(w)) w = "https://"+w;
+  h += '<div class="botones" style="grid-template-columns:1fr">'+'<a class="btn peq sec" target="_blank" rel="noopener" href="'+esc(w || ("https://www.google.com/search?q="+encodeURIComponent("exposiciones actuales "+t.nombre+" Madrid")))+'">🗓 Ver programación oficial</a></div></div>';
+  return h;
+}
+function barraExpo(){
+  var f = EXPO_DOC.fecha ? fechaCorta(EXPO_DOC.fecha) : "";
+  return '<div class="botones barraX"><button class="btn peq" id="btnExpo">🔄 Actualizar exposiciones</button><a class="btn peq sec" target="_blank" rel="noopener" href="https://www.esmadrid.com/agenda-exposiciones-madrid">🗓 Agenda oficial</a></div><div class="estadoExpo" id="estadoExpo">Datos de exposiciones a '+f+'. Las que terminan se ocultan solas.</div>';
+}
+function actualizarExpos(){
+  var st = document.getElementById("estadoExpo");
+  if(st) st.textContent = "Buscando novedades…";
+  fetch("exposiciones.json?v="+Date.now(), {cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    if(!d || !d.expos) throw 0;
+    if(d.fecha && EXPO_DOC.fecha && d.fecha < EXPO_DOC.fecha){ renderMuseos(); var s2=document.getElementById("estadoExpo"); if(s2) s2.textContent="Ya tienes los datos más recientes disponibles (a "+fechaCorta(EXPO_DOC.fecha)+")."; return; }
+    var cambia = (d.fecha !== EXPO_DOC.fecha);
+    EXPO_DOC = d;
+    try{ localStorage.setItem(K_EXPO, JSON.stringify(d)); }catch(e){}
+    renderMuseos();
+    var s3 = document.getElementById("estadoExpo");
+    if(s3) s3.textContent = (cambia?"Actualizado: ":"Sin novedades nuevas: ")+"datos a "+fechaCorta(d.fecha)+".";
+  }).catch(function(){
+    var s4 = document.getElementById("estadoExpo");
+    if(s4) s4.textContent = "No se pudo actualizar (sin conexión o sin archivo nuevo). Se muestran las últimas exposiciones guardadas.";
+  });
 }
 
 function visible(t){
@@ -1529,7 +1617,7 @@ function renderMuseos(){
     if(piezas) html += '<div class="barrio"><span>'+esc(g.nombre)+'</span></div>'+piezas;
   });
   if(!algo) html = '<div class="vacio">No hay ningún sitio en esta lista todavía.</div>';
-  document.getElementById("listaM").innerHTML = barraX("museos") + html;
+  document.getElementById("listaM").innerHTML = barraExpo() + barraX("museos") + html;
 }
 
 /* ---------- Mapa ---------- */
@@ -1621,8 +1709,9 @@ function guardarForm(){
 
 /* ---------- Eventos ---------- */
 document.addEventListener("click", function(ev){
-  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],[data-gp],[data-fc],[data-gc],[data-xdel],[data-xed],[data-xadd],[data-xrest],[data-gx],[data-fx],#x-guardar,#x-cancelar,#otrasP,#btnAnadir,#f-guardar,#f-cancelar");
+  var el = ev.target.closest("[data-hecha],[data-fav],[data-f],[data-editar],[data-borrar],[data-barrio],[data-ft],[data-salto],[data-fm],[data-gm],[data-gp],[data-fc],[data-gc],[data-xdel],[data-xed],#btnExpo,[data-xadd],[data-xrest],[data-gx],[data-fx],#x-guardar,#x-cancelar,#otrasP,#btnAnadir,#f-guardar,#f-cancelar");
   if(!el) return;
+  if(el.id==="btnExpo"){ actualizarExpos(); return; }
   if(el.id==="x-guardar"){ guardarX_(); return; }
   if(el.id==="x-cancelar"){ cerrarX(); return; }
   if(el.dataset.xadd){ abrirX(el.dataset.xadd, null); return; }
